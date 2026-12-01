@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auction Catalog · AutoMatch Korea</title>
+<meta name="description" content="Weekly Korean used-car auction catalog — AutoMatch Korea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"><p style="padding:40px;text-align:center;color:#667085">Loading this week's cars…</p></div>
+<script src="js/catalog.js"></script>
+<script>
+fetch('catalog.json?v=' + Date.now())
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(d => renderCatalog(d))
+  .catch(() => { document.getElementById('app').innerHTML = '<p style="padding:40px;text-align:center;color:#667085">No catalog published yet. Please check back soon.</p>'; });
+</script>
+</body>
+</html>
