@@ -20,7 +20,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .tabs button{flex:none;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:0 16px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
-.tabs small{opacity:.65;font-weight:500;margin-left:5px}
+.tabs small{opacity:.65;font-weight:500;margin-inline-start:5px}
 .f{display:grid;grid-template-columns:2fr repeat(5,minmax(0,1fr));gap:8px}
 .f input,.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font-size:16px;padding:0 12px}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
@@ -32,7 +32,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--navy);outl
 .car.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 .row1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .lot{background:var(--navy);color:#fff;border-radius:6px;padding:2px 8px;font-weight:700;font-size:14px;white-space:nowrap}
-.lot i{font-style:normal;opacity:.6;font-weight:500;margin-left:4px}
+.lot i{font-style:normal;opacity:.6;font-weight:500;margin-inline-start:4px}
 .mk{font-size:13px;color:var(--muted);font-weight:600}
 .md{font-weight:700;font-size:16px;line-height:1.3;color:var(--navy)}
 .specs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--muted)}
@@ -93,3 +93,10 @@ ol.steps b{color:var(--text)}
 @media(max-width:900px){.f{grid-template-columns:repeat(2,minmax(0,1fr))}.f .q{grid-column:1/-1}}
 @media(max-width:600px){.morebtn{grid-column:1/-1}}
 .mf label b{font-weight:600}
+
+.brandrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.langbtn{background:#fff;color:var(--navy);border:0;border-radius:9px;min-height:36px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:Cairo,Inter,sans-serif}
+[dir=rtl]{font-family:Cairo,Inter,system-ui,sans-serif}
+[dir=rtl] .nm{text-align:right}
+[dir=rtl] .hint,[dir=rtl] h1{line-height:1.35}
+.lot{flex:none}
