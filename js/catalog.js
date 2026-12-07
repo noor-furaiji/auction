@@ -18,27 +18,27 @@ window.renderCatalog = function (SITE, root, opts) {
   const L = {
     en: {
       dir: 'ltr', locale: 'en-GB', other: 'العربية', title: 'Auction catalog', tomorrow: 'tomorrow', cars: 'cars', sub: 'Korea used-car auction',
-      hint: 'Prices are starting (opening) bids. Tap <b>Select</b> on the cars you want us to bid on, then send your list on WhatsApp.',
+      hint: 'Prices are starting (opening) bids. Tap <b>Select</b> on the cars you like, then share your list on WhatsApp.',
       eur: '€ EUR', usd: '$ USD', search: 'Search model or lot no. (e.g. Sorento, E-Class, 3049)', allBrands: 'All brands', allModels: 'All models',
       allBrandModels: b => `All ${b} models`, sort: 'Sort: default', pa: 'Price: low → high', pd: 'Price: high → low', yd: 'Year: newest', ya: 'Year: oldest',
       ka: 'Mileage: lowest', ga: 'Grade: best', more: 'More filters', y1: 'Year from', y2: 'Year to', p1: 'Price min', p2: 'Price max', km: 'Max mileage',
       upto: n => `Up to ${n} km`, any: 'Any', fu: 'Fuel', gear: 'Gearbox', acc: 'Accident', gr: 'Grade (exterior)', gA: 'A only', gAB: 'A or B', gABC: 'A, B or C',
       h: 'History', col: 'Color', lane: 'Lane', hp: 'Only cars with a price', shown: 'cars shown', clear: 'Clear filters', showMore: n => `Show more (${n} left)`,
       none: 'No cars match these filters.', grade: 'Grade', battery: 'Battery', kmU: 'km', tba: 'Price TBA', select: 'Select', selected: 'Selected ✓',
-      nSel: 'selected', clr: 'Clear', copy: 'Copy list', copied: 'Copied ✓', blocked: 'Copy blocked', wa: 'Send on WhatsApp',
+      nSel: 'selected', clr: 'Clear', copy: 'Copy list', copied: 'Copied ✓', blocked: 'Copy blocked', wa: 'Share on WhatsApp',
       msg: d => `Hi, I want to bid on these cars (${d}):`, start: 'start', groups: ['All', 'German', 'Kia', 'Hyundai', 'Other brands'],
       loc: 'Location', rp: n => `${n} replaced`, wd: n => `${n} welded`, cars2: 'cars', v: {}
     },
     ar: {
       dir: 'rtl', locale: 'ar-u-nu-latn', other: 'English', title: 'كتالوج المزاد', tomorrow: 'غداً', cars: 'سيارة', sub: 'مزاد السيارات المستعملة في كوريا',
-      hint: 'الأسعار هي سعر الافتتاح في المزاد. اضغط <b>اختيار</b> على السيارات التي تريد أن نزايد عليها، ثم أرسل قائمتك عبر واتساب.',
+      hint: 'الأسعار هي سعر الافتتاح في المزاد. اضغط <b>اختيار</b> على السيارات التي تعجبك، ثم شارك قائمتك عبر واتساب.',
       eur: '€ يورو', usd: '$ دولار', search: 'ابحث بالموديل أو رقم اللوت (مثال: Sorento، E-Class، 3049)', allBrands: 'كل الماركات', allModels: 'كل الموديلات',
       allBrandModels: b => `كل موديلات ${b}`, sort: 'الترتيب: الافتراضي', pa: 'السعر: من الأقل للأعلى', pd: 'السعر: من الأعلى للأقل', yd: 'السنة: الأحدث', ya: 'السنة: الأقدم',
       ka: 'الممشى: الأقل', ga: 'التقييم: الأفضل', more: 'فلاتر إضافية', y1: 'من سنة', y2: 'إلى سنة', p1: 'أقل سعر', p2: 'أعلى سعر', km: 'أقصى ممشى',
       upto: n => `حتى ${n} كم`, any: 'الكل', fu: 'الوقود', gear: 'ناقل الحركة', acc: 'الحوادث', gr: 'التقييم (الخارجي)', gA: 'A فقط', gAB: 'A أو B', gABC: 'A أو B أو C',
       h: 'الاستخدام السابق', col: 'اللون', lane: 'المسار', hp: 'السيارات التي لها سعر فقط', shown: 'سيارة معروضة', clear: 'مسح الفلاتر', showMore: n => `عرض المزيد (${n} متبقية)`,
       none: 'لا توجد سيارات مطابقة لهذه الفلاتر.', grade: 'تقييم', battery: 'البطارية', kmU: 'كم', tba: 'السعر لم يُحدد', select: 'اختيار', selected: 'تم الاختيار ✓',
-      nSel: 'مختارة', clr: 'مسح', copy: 'نسخ القائمة', copied: 'تم النسخ ✓', blocked: 'النسخ غير متاح', wa: 'إرسال عبر واتساب',
+      nSel: 'مختارة', clr: 'مسح', copy: 'نسخ القائمة', copied: 'تم النسخ ✓', blocked: 'النسخ غير متاح', wa: 'مشاركة عبر واتساب',
       msg: d => `مرحباً، أريد المزايدة على هذه السيارات (${d}):`, start: 'سعر البداية', groups: ['الكل', 'ألمانية', 'كيا', 'هيونداي', 'ماركات أخرى'],
       loc: 'الموقع', rp: n => `${n} قطع مستبدلة`, wd: n => `${n} قطع ملحومة`, cars2: 'سيارة',
       v: {
@@ -127,7 +127,7 @@ window.renderCatalog = function (SITE, root, opts) {
 </div>
 <div class="tray" data-r="tray"><p><b data-r="sn">0</b> ${T.nSel} · <span data-r="sl" dir="ltr"></span></p>
   <button data-r="clr" type="button">${T.clr}</button><button data-r="copy" type="button">${T.copy}</button>
-  ${D.phone ? `<a data-r="wa" href="#" target="_blank" rel="noopener">${T.wa}</a>` : ''}</div>`;
+  <a data-r="wa" href="#" target="_blank" rel="noopener">${T.wa}</a></div>`;
 
   const $ = n => root.querySelector(`[data-r="${n}"]`);
   const pressCur = () => root.querySelectorAll('.cur button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cur));
@@ -191,7 +191,7 @@ window.renderCatalog = function (SITE, root, opts) {
     $('tray').classList.toggle('on', lots.length > 0);
     $('sn').textContent = lots.length;
     $('sl').textContent = lots.slice(0, 8).map(l => '#' + l).join(', ') + (lots.length > 8 ? ' …' : '');
-    if ($('wa')) $('wa').href = `https://wa.me/${D.phone}?text=${encodeURIComponent(msg())}`;
+    $('wa').href = `https://wa.me/${D.phone || ''}?text=${encodeURIComponent(msg())}`;
   }
 
   $('lang').addEventListener('click', () => { try { localStorage.setItem('ac-lang', lang === 'en' ? 'ar' : 'en'); } catch (e) { } again(); });

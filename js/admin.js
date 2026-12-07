@@ -26,9 +26,9 @@ window.startAdmin = function (published) {
     <div class="fields">
       <label>1 EUR = ? KRW<input id="eur" type="number" step="0.01" min="0" placeholder="e.g. 1428.80"></label>
       <label>1 USD = ? KRW<input id="usd" type="number" step="0.01" min="0" placeholder="e.g. 1311.50"></label>
-      <label>WhatsApp for bids<input id="phone" type="tel" placeholder="821051899201"></label>
+      <label>WhatsApp number (optional)<input id="phone" type="tel" placeholder="Leave empty: buyer chooses who to send to"></label>
     </div>
-    <p class="msg">Rates apply to every auction on the site. Leave one empty to hide that currency.</p>
+    <p class="msg">Rates apply to every auction on the site. Leave one empty to hide that currency. With no WhatsApp number, the buyer's “Share on WhatsApp” button lets them pick any chat.</p>
   </section>
   <section class="panel">
     <h2>2 · Upload an auction file</h2>
@@ -68,7 +68,7 @@ window.startAdmin = function (published) {
   <h2 style="margin:26px 0 0;color:var(--navy);font-size:18px">Preview: what buyers see</h2>
 </div>`;
 
-  $('eur').value = S.eur || published.eur || ''; $('usd').value = S.usd || published.usd || ''; $('phone').value = (S.phone || '').replace(/\D/g, '') || published.phone || '821051899201';
+  $('eur').value = S.eur || published.eur || ''; $('usd').value = S.usd || published.usd || ''; $('phone').value = (S.phone || '').replace(/\D/g, '');
   try { $('tok').value = localStorage.getItem('ac-tok') || ''; } catch (e) { }
   $('date').value = tomorrowKST();
 
@@ -153,7 +153,6 @@ window.startAdmin = function (published) {
   $('pub').addEventListener('click', async () => {
     const tok = $('tok').value.replace(/\s+/g, ''), m = $('pmsg');
     if (!tok) { m.className = 'msg err'; m.textContent = 'Add your GitHub token first (open “GitHub key” below), or use Download catalog.json and upload it on GitHub.'; $('tok').closest('details').open = true; return; }
-    if ($('phone').value.replace(/\D/g, '').length < 9) { m.className = 'msg err'; m.textContent = '✗ Add the WhatsApp number in section 1 first (e.g. 821051899201), so buyers can send you their list.'; $('phone').focus(); return; }
     if (!(+$('eur').value) && !(+$('usd').value)) { m.className = 'msg err'; m.textContent = '✗ Add at least one exchange rate (EUR or USD) in section 1 first.'; $('eur').focus(); return; }
     saveSet(); $('pub').disabled = true; m.className = 'msg'; m.textContent = 'Checking token…';
     const [ok, why] = await checkToken(tok);
