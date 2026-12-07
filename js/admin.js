@@ -58,6 +58,8 @@ window.startAdmin = function (published) {
     <p class="msg" id="pmsg"></p>
     <details><summary class="msg" style="cursor:pointer">GitHub key (needed once per device for “Publish”)</summary>
       <div class="fields" style="margin-top:10px"><label>GitHub token<input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></label></div>
+      <div class="btns" style="margin-top:8px"><button class="btn" id="ttest" type="button">Test token</button></div>
+      <p class="msg" id="tmsg"></p>
       <ol class="steps"><li>GitHub → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
       <li>Repository access: <b>Only select repositories → ${esc(repo)}</b>. Permissions: <b>Contents → Read and write</b>. Expiration: 1 year.</li>
       <li>Copy the token, paste it here. It stays only in this browser.</li></ol>
@@ -127,12 +129,34 @@ window.startAdmin = function (published) {
     run();
   });
 
+  // ---- Token check: says exactly what is wrong ----
+  async function checkToken(tok) {
+    if (!tok) return [false, 'No token pasted yet.'];
+    if (!/^(github_pat_|ghp_)/.test(tok)) return [false, 'This doesn\'t look like a GitHub token. It should start with github_pat_ (or ghp_). Copy it again from GitHub.'];
+    const h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+    let r;
+    try { r = await fetch('https://api.github.com/user', { headers: h, cache: 'no-store' }); } catch (e) { return [false, 'Could not reach GitHub. Check your internet connection.']; }
+    if (r.status === 401) return [false, 'GitHub says this token is not valid (wrong, deleted or expired). Make a new one and paste the whole thing.'];
+    if (!r.ok) return [false, 'GitHub answered ' + r.status + '. Try again in a minute.'];
+    const who = (await r.json()).login;
+    if (who && who.toLowerCase() !== host.toLowerCase()) return [false, `This token belongs to “${who}”, but the site is on “${host}”. Make the token while logged in as ${host}.`];
+    const rr = await fetch(`https://api.github.com/repos/${host}/${repo}`, { headers: h, cache: 'no-store' });
+    if (!rr.ok) return [false, `Token is valid, but it can't see the “${repo}” repo. When making the token choose Repository access → Only select repositories → ${repo}.`];
+    const p = (await rr.json()).permissions || {};
+    if (!p.push) return [false, `Token can see “${repo}” but can't change it. Edit the token on GitHub → Permissions → Contents → Read and write → Update.`];
+    return [true, `✓ Token works (${who}). Publishing is ready.`];
+  }
+  $('ttest').addEventListener('click', async () => { const t = $('tok').value.replace(/\s+/g, ''); $('tmsg').className = 'msg'; $('tmsg').textContent = 'Checking…'; const [ok, m] = await checkToken(t); $('tmsg').className = ok ? 'msg' : 'msg err'; $('tmsg').textContent = m; if (ok) saveSet(); });
+
   // ---- Publish straight to GitHub ----
   const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
   $('pub').addEventListener('click', async () => {
     const tok = $('tok').value.replace(/\s+/g, ''), m = $('pmsg');
     if (!tok) { m.className = 'msg err'; m.textContent = 'Add your GitHub token first (open “GitHub key” below), or use Download catalog.json and upload it on GitHub.'; $('tok').closest('details').open = true; return; }
-    saveSet(); $('pub').disabled = true; m.className = 'msg'; m.textContent = 'Publishing…';
+    saveSet(); $('pub').disabled = true; m.className = 'msg'; m.textContent = 'Checking token…';
+    const [ok, why] = await checkToken(tok);
+    if (!ok) { m.className = 'msg err'; m.textContent = '✗ ' + why; $('pub').disabled = false; $('tok').closest('details').open = true; return; }
+    m.textContent = 'Publishing…';
     const h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
     try {
       let sha, base = published;
@@ -145,6 +169,7 @@ window.startAdmin = function (published) {
       else if (meta.status === 403 || meta.status === 404) throw new Error(`This token can't reach the ${repo} repo (${meta.status}). Make a token with Repository access → ${repo} and Contents → Read and write.`);
       const s = site(base), names = s.auctions.map(a => `${a.name} ${a.date}`).join(', ') || 'empty';
       const put = await fetch(API, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'Update catalog: ' + names, content: b64(JSON.stringify(s)), sha, branch: 'main' }) });
+      if (put.status === 403 || put.status === 404) throw new Error(`The token can't write to “${repo}”. On GitHub open the token → Repository access: Only select repositories → ${repo}; Permissions: Contents → Read and write → Update token. Then try again.`);
       if (!put.ok) throw new Error('GitHub error ' + put.status + ': ' + ((await put.json().catch(() => ({}))).message || ''));
       published = s; removed = new Set(); live();
       m.className = 'msg'; m.textContent = `✓ Published (${names}). Buyers see it at ${location.origin + location.pathname} in about 1 minute.`;
