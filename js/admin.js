@@ -68,7 +68,7 @@ window.startAdmin = function (published) {
   <h2 style="margin:26px 0 0;color:var(--navy);font-size:18px">Preview: what buyers see</h2>
 </div>`;
 
-  $('eur').value = S.eur || published.eur || ''; $('usd').value = S.usd || published.usd || ''; $('phone').value = S.phone || published.phone || '821051899201';
+  $('eur').value = S.eur || published.eur || ''; $('usd').value = S.usd || published.usd || ''; $('phone').value = (S.phone || '').replace(/\D/g, '') || published.phone || '821051899201';
   try { $('tok').value = localStorage.getItem('ac-tok') || ''; } catch (e) { }
   $('date').value = tomorrowKST();
 
@@ -153,6 +153,8 @@ window.startAdmin = function (published) {
   $('pub').addEventListener('click', async () => {
     const tok = $('tok').value.replace(/\s+/g, ''), m = $('pmsg');
     if (!tok) { m.className = 'msg err'; m.textContent = 'Add your GitHub token first (open “GitHub key” below), or use Download catalog.json and upload it on GitHub.'; $('tok').closest('details').open = true; return; }
+    if ($('phone').value.replace(/\D/g, '').length < 9) { m.className = 'msg err'; m.textContent = '✗ Add the WhatsApp number in section 1 first (e.g. 821051899201), so buyers can send you their list.'; $('phone').focus(); return; }
+    if (!(+$('eur').value) && !(+$('usd').value)) { m.className = 'msg err'; m.textContent = '✗ Add at least one exchange rate (EUR or USD) in section 1 first.'; $('eur').focus(); return; }
     saveSet(); $('pub').disabled = true; m.className = 'msg'; m.textContent = 'Checking token…';
     const [ok, why] = await checkToken(tok);
     if (!ok) { m.className = 'msg err'; m.textContent = '✗ ' + why; $('pub').disabled = false; $('tok').closest('details').open = true; return; }
