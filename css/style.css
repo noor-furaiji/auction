@@ -109,3 +109,4 @@ ol.steps b{color:var(--text)}
 .tag.bad{background:#fdecea;color:#b42318;font-weight:600}
 .fields select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;color:var(--text);background:#fff}
 details summary{list-style:revert}
+.panel[hidden]{display:none}
