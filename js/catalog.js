@@ -182,12 +182,13 @@ window.renderCatalog = function (SITE, root, opts) {
     $('more').hidden = shown >= list.length;
     $('more').textContent = T.showMore(nf(list.length - shown));
   }
+  const sorted = () => [...sel].sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0) || String(a).localeCompare(String(b)));
   function msg() {
     const by = new Map(cars.map(c => [c.lot, c]));
-    return T.msg(aname(A) + ', ' + dstr) + '\n' + [...sel].map(l => { const c = by.get(l); return c ? `#${l} – ${c.b} ${c.m} ${c.y}${c.krw ? ` – ${T.start} ${sym()}${nf(conv(c.krw))} (₩${nf(c.krw)})` : ''}` : '#' + l; }).join('\n');
+    return T.msg(aname(A) + ', ' + dstr) + '\n' + sorted().map(l => { const c = by.get(l); return c ? `#${l} – ${c.b} ${c.m} ${c.y}${c.krw ? ` – ${T.start} ${sym()}${nf(conv(c.krw))} (₩${nf(c.krw)})` : ''}` : '#' + l; }).join('\n');
   }
   function tray() {
-    const lots = [...sel];
+    const lots = sorted();
     $('tray').classList.toggle('on', lots.length > 0);
     $('sn').textContent = lots.length;
     $('sl').textContent = lots.slice(0, 8).map(l => '#' + l).join(', ') + (lots.length > 8 ? ' …' : '');
