@@ -1,8 +1,19 @@
 // Renders the buyer catalog into #app from a data object:
 // { date:'2026-12-02', eur:1428.8, usd:1311.5, phone:'821051899201', cars:[{gi,lot,lane,b,m,y,km,gear,fu,col,h,gr,acc,krw,soh}] }
 // Languages: English (en) and Arabic (ar, right-to-left). Car model names stay in English.
-window.renderCatalog = function (D, root) {
-  root = root || document.getElementById('app');
+window.renderCatalog = function (SITE, root, opts) {
+  root = root || document.getElementById('app'); opts = opts || {};
+  // Accept the old single-auction format too.
+  if (!SITE.auctions) SITE = { eur: SITE.eur, usd: SITE.usd, phone: SITE.phone, auctions: [{ id: 'kolon', name: 'Kolon Auction', date: SITE.date, cars: SITE.cars }] };
+  const todayKST = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  let aucs = SITE.auctions.filter(a => (a.cars || []).length);
+  if (!opts.all) { const up = aucs.filter(a => !a.date || a.date >= todayKST); if (up.length) aucs = up; }
+  aucs = aucs.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  let aid = opts.active; if (!aid) try { aid = localStorage.getItem('ac-auc'); } catch (e) { }
+  const A = aucs.find(a => a.id === aid) || aucs[0];
+  if (!A) { root.innerHTML = '<p style="padding:40px;text-align:center;color:#667085">No auction catalog published yet. Please check back soon.</p>'; return; }
+  const D = { ...SITE, date: A.date, cars: A.cars, id: A.id, name: A.name };
+  const again = () => window.renderCatalog(SITE, root, { ...opts, active: A.id });
 
   const L = {
     en: {
@@ -15,7 +26,8 @@ window.renderCatalog = function (D, root) {
       h: 'History', col: 'Color', lane: 'Lane', hp: 'Only cars with a price', shown: 'cars shown', clear: 'Clear filters', showMore: n => `Show more (${n} left)`,
       none: 'No cars match these filters.', grade: 'Grade', battery: 'Battery', kmU: 'km', tba: 'Price TBA', select: 'Select', selected: 'Selected ✓',
       nSel: 'selected', clr: 'Clear', copy: 'Copy list', copied: 'Copied ✓', blocked: 'Copy blocked', wa: 'Send on WhatsApp',
-      msg: d => `Hi, I want to bid on these cars (auction ${d}):`, start: 'start', groups: ['All', 'German', 'Kia', 'Hyundai', 'Other brands'], v: {}
+      msg: d => `Hi, I want to bid on these cars (${d}):`, start: 'start', groups: ['All', 'German', 'Kia', 'Hyundai', 'Other brands'],
+      loc: 'Location', rp: n => `${n} replaced`, wd: n => `${n} welded`, cars2: 'cars', v: {}
     },
     ar: {
       dir: 'rtl', locale: 'ar-u-nu-latn', other: 'English', title: 'كتالوج المزاد', tomorrow: 'غداً', cars: 'سيارة', sub: 'مزاد السيارات المستعملة في كوريا',
@@ -27,14 +39,17 @@ window.renderCatalog = function (D, root) {
       h: 'الاستخدام السابق', col: 'اللون', lane: 'المسار', hp: 'السيارات التي لها سعر فقط', shown: 'سيارة معروضة', clear: 'مسح الفلاتر', showMore: n => `عرض المزيد (${n} متبقية)`,
       none: 'لا توجد سيارات مطابقة لهذه الفلاتر.', grade: 'تقييم', battery: 'البطارية', kmU: 'كم', tba: 'السعر لم يُحدد', select: 'اختيار', selected: 'تم الاختيار ✓',
       nSel: 'مختارة', clr: 'مسح', copy: 'نسخ القائمة', copied: 'تم النسخ ✓', blocked: 'النسخ غير متاح', wa: 'إرسال عبر واتساب',
-      msg: d => `مرحباً، أريد المزايدة على هذه السيارات (مزاد ${d}):`, start: 'سعر البداية', groups: ['الكل', 'ألمانية', 'كيا', 'هيونداي', 'ماركات أخرى'],
+      msg: d => `مرحباً، أريد المزايدة على هذه السيارات (${d}):`, start: 'سعر البداية', groups: ['الكل', 'ألمانية', 'كيا', 'هيونداي', 'ماركات أخرى'],
+      loc: 'الموقع', rp: n => `${n} قطع مستبدلة`, wd: n => `${n} قطع ملحومة`, cars2: 'سيارة',
       v: {
         Gasoline: 'بنزين', Diesel: 'ديزل', Hybrid: 'هايبرد', LPG: 'غاز LPG', Electric: 'كهربائي', 'Bi-fuel': 'وقود مزدوج', Hydrogen: 'هيدروجين',
         Auto: 'أوتوماتيك', Manual: 'عادي', 'Semi-auto': 'نصف أوتوماتيك',
         White: 'أبيض', Other: 'أخرى', Black: 'أسود', Grey: 'رمادي', Blue: 'أزرق', Red: 'أحمر', Silver: 'فضي', Pearl: 'لؤلؤي', Brown: 'بني', Green: 'أخضر',
         Yellow: 'أصفر', Orange: 'برتقالي', 'Dark grey': 'رمادي غامق', 'Silver grey': 'رمادي فضي', Navy: 'كحلي', Beige: 'بيج', Gold: 'ذهبي', Purple: 'بنفسجي',
         'No accident': 'بدون حوادث', 'Panel replaced': 'تبديل قطع خارجية', 'Frame repair': 'إصلاح في الهيكل', 'Panel repair': 'سمكرة خارجية', Accident: 'حادث',
-        Private: 'خصوصي', Rental: 'تأجير سابقاً', Commercial: 'تجاري', Government: 'حكومي', Corporate: 'شركة'
+        Private: 'خصوصي', Rental: 'تأجير سابقاً', Commercial: 'تجاري', Government: 'حكومي', Corporate: 'شركة', 'Dealer stock': 'سيارة تاجر',
+        'Total-loss history': 'سجل خسارة كلية', 'Flood history': 'سجل غرق', 'Sky blue': 'أزرق سماوي', Wine: 'خمري', 'White two-tone': 'أبيض بلونين', 'Black two-tone': 'أسود بلونين', CNG: 'غاز CNG',
+        'Kolon Auction': 'مزاد كولون', 'K Car Auction': 'مزاد كي كار', Sejong: 'سيجونغ', Osan: 'أوسان', Anseong: 'أنسونغ'
       }
     }
   };
@@ -49,7 +64,9 @@ window.renderCatalog = function (D, root) {
   const nf = n => Math.round(n).toLocaleString('en-US');
   const cars = D.cars || [];
   cars.forEach(c => c.t = (c.lot + ' ' + c.b + ' ' + c.m).toLowerCase());
-  const key = 'ac-sel-' + D.date;
+  const key = 'ac-sel-' + D.id + '-' + D.date;
+  const aname = a => tv(a.name || '');
+  const sdate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString(T.locale, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   let cur = (D.eur ? 'EUR' : 'USD'), grp = -1, shown = STEP, list = [];
   const sel = new Set();
   try { JSON.parse(localStorage.getItem(key) || '[]').forEach(x => sel.add(x)); cur = localStorage.getItem('ac-cur') || cur; } catch (e) { }
@@ -73,7 +90,8 @@ window.renderCatalog = function (D, root) {
   root.innerHTML = `
 <header class="top"><div class="wrap">
   <div class="brandrow"><div class="brand" dir="ltr">AutoMatch <span>Korea</span></div><button class="langbtn" data-r="lang" type="button" lang="${lang === 'en' ? 'ar' : 'en'}">${T.other}</button></div>
-  <h1>${T.title}${dstr ? ': ' + (tomorrow ? `<em>${T.tomorrow}</em>${lang === 'ar' ? '، ' : ', '}` : '') + esc(dstr) : ''}</h1>
+  ${aucs.length > 1 ? `<div class="aucs" role="group" aria-label="Auction">${aucs.map(a => `<button type="button" data-a="${esc(a.id)}" aria-pressed="${a === A}"><b>${esc(aname(a))}</b><span>${esc(sdate(a.date))} · ${nf(a.cars.length)} ${T.cars2}</span></button>`).join('')}</div>` : ''}
+  <h1>${esc(aname(A)) || T.title}${dstr ? ': ' + (tomorrow ? `<em>${T.tomorrow}</em>${lang === 'ar' ? '، ' : ', '}` : '') + esc(dstr) : ''}</h1>
   <div class="meta"><span><b>${nf(cars.length)}</b> ${T.cars} · ${T.sub}</span>
     ${rates.map(r => `<span class="pill" dir="ltr">${esc(r)}</span>`).join('')}
     ${D.eur && D.usd ? `<span class="cur" role="group" aria-label="Currency"><button type="button" data-c="EUR">${T.eur}</button><button type="button" data-c="USD">${T.usd}</button></span>` : ''}
@@ -97,7 +115,7 @@ window.renderCatalog = function (D, root) {
     <label>${T.km}<select data-r="km"><option value="0">${T.any}</option>${[30000, 50000, 80000, 100000, 150000, 200000].map(k => `<option value="${k}">${T.upto(nf(k))}</option>`).join('')}</select></label>
     ${opt('fu')}${opt('gear')}${opt('acc')}
     <label>${T.gr}<select data-r="gr"><option value="">${T.any}</option><option value="A">${T.gA}</option><option value="AB">${T.gAB}</option><option value="ABC">${T.gABC}</option></select></label>
-    ${opt('h')}${opt('col')}${opt('lane')}
+    ${opt('h')}${opt('col')}${opt('loc')}${opt('lane')}
     <label class="ck"><input data-r="hp" type="checkbox"> ${T.hp}</label>
   </div>
 </div></div>
@@ -132,21 +150,21 @@ window.renderCatalog = function (D, root) {
     if (ms.includes(was)) m.value = was;
   }
   function syms() { $('s1').textContent = sym(); $('s2').textContent = sym(); }
-  const F = ['y1', 'y2', 'p1', 'p2', 'km', 'fu', 'gear', 'acc', 'gr', 'h', 'col', 'lane'];
+  const F = ['y1', 'y2', 'p1', 'p2', 'km', 'fu', 'gear', 'acc', 'gr', 'h', 'col', 'loc', 'lane'];
   const val = n => $(n) ? $(n).value : '';
   function card(c) {
     const on = sel.has(c.lot), v = conv(c.krw);
     const price = c.krw ? `<div dir="ltr"><div class="big">${sym()}${nf(v)}</div><div class="small">₩${nf(c.krw)}</div></div>` : `<div class="tba">${T.tba}</div>`;
     return `<article class="car${on ? ' sel' : ''}" data-lot="${esc(c.lot)}">
 <div class="row1"><div dir="ltr" class="nm"><div class="mk">${esc(c.b)}</div><div class="md">${esc(c.m)}</div></div><span class="lot" dir="ltr">#${esc(c.lot)}${c.lane ? `<i>${esc(c.lane)}</i>` : ''}</span></div>
-<div class="specs"><span><b>${c.y || '–'}</b></span><span><b dir="ltr">${c.km ? nf(c.km) : '–'}</b> ${T.kmU}</span>${[c.fu, c.gear, c.col].filter(Boolean).map(x => `<span>${esc(tv(x))}</span>`).join('')}</div>
-<div class="tags">${c.gr ? `<span class="tag g">${T.grade} ${esc(c.gr)}</span>` : ''}${c.acc ? `<span class="tag${c.acc === 'No accident' ? ' ok' : ''}">${esc(tv(c.acc))}</span>` : ''}${c.h ? `<span class="tag">${esc(tv(c.h))}</span>` : ''}${c.soh ? `<span class="tag">${T.battery} ${esc(c.soh)}%</span>` : ''}</div>
+<div class="specs"><span><b>${c.y || '–'}</b></span><span><b dir="ltr">${c.km ? nf(c.km) : '–'}</b> ${T.kmU}</span>${[c.fu, c.gear, c.col, c.loc].filter(Boolean).map(x => `<span>${esc(tv(x))}</span>`).join('')}</div>
+<div class="tags">${c.gr ? `<span class="tag g">${T.grade} ${esc(c.gr)}</span>` : ''}${c.acc ? `<span class="tag${c.acc === 'No accident' ? ' ok' : ''}">${esc(tv(c.acc))}</span>` : ''}${c.rp || c.wd ? `<span class="tag">${[c.rp && T.rp(c.rp), c.wd && T.wd(c.wd)].filter(Boolean).join(' · ')}</span>` : ''}${(c.fl || []).map(f => `<span class="tag bad">${esc(tv(f))}</span>`).join('')}${c.h ? `<span class="tag">${esc(tv(c.h))}</span>` : ''}${c.soh ? `<span class="tag">${T.battery} ${esc(c.soh)}%</span>` : ''}</div>
 <div class="price">${price}<button class="pick" type="button">${on ? T.selected : T.select}</button></div></article>`;
   }
   function apply() {
     const q = $('q').value.trim().toLowerCase(), b = $('brand').value, md = $('model').value, s = $('sort').value;
     const y1 = +val('y1'), y2 = +val('y2'), p1 = +val('p1'), p2 = +val('p2'), km = +val('km'), gr = val('gr'), hp = $('hp').checked;
-    const eq = ['fu', 'gear', 'acc', 'h', 'col', 'lane'].map(k => [k, val(k)]).filter(x => x[1]);
+    const eq = ['fu', 'gear', 'acc', 'h', 'col', 'loc', 'lane'].map(k => [k, val(k)]).filter(x => x[1]);
     list = cars.filter(c => (grp < 0 || c.gi === grp) && (!b || c.b === b) && (!md || c.bm === md) && (!q || c.t.includes(q))
       && (!y1 || c.y >= y1) && (!y2 || c.y <= y2) && (!km || (c.km && c.km <= km)) && (!gr || (c.gr && gr.includes(c.gr[0])))
       && (!(p1 || p2 || hp) || c.krw) && (!p1 || conv(c.krw) >= p1) && (!p2 || conv(c.krw) <= p2) && eq.every(([k, v]) => c[k] === v));
@@ -166,7 +184,7 @@ window.renderCatalog = function (D, root) {
   }
   function msg() {
     const by = new Map(cars.map(c => [c.lot, c]));
-    return T.msg(dstr) + '\n' + [...sel].map(l => { const c = by.get(l); return c ? `#${l} – ${c.b} ${c.m} ${c.y}${c.krw ? ` – ${T.start} ${sym()}${nf(conv(c.krw))} (₩${nf(c.krw)})` : ''}` : '#' + l; }).join('\n');
+    return T.msg(aname(A) + ', ' + dstr) + '\n' + [...sel].map(l => { const c = by.get(l); return c ? `#${l} – ${c.b} ${c.m} ${c.y}${c.krw ? ` – ${T.start} ${sym()}${nf(conv(c.krw))} (₩${nf(c.krw)})` : ''}` : '#' + l; }).join('\n');
   }
   function tray() {
     const lots = [...sel];
@@ -176,7 +194,8 @@ window.renderCatalog = function (D, root) {
     if ($('wa')) $('wa').href = `https://wa.me/${D.phone}?text=${encodeURIComponent(msg())}`;
   }
 
-  $('lang').addEventListener('click', () => { try { localStorage.setItem('ac-lang', lang === 'en' ? 'ar' : 'en'); } catch (e) { } window.renderCatalog(D, root); });
+  $('lang').addEventListener('click', () => { try { localStorage.setItem('ac-lang', lang === 'en' ? 'ar' : 'en'); } catch (e) { } again(); });
+  root.querySelectorAll('.aucs button').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('ac-auc', b.dataset.a); } catch (e) { } window.renderCatalog(SITE, root, { ...opts, active: b.dataset.a }); window.scrollTo(0, 0); }));
   $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; grp = +t.dataset.g; tabs(); brands(); models(); apply(); });
   $('brand').addEventListener('change', () => { models(); apply(); });
   ['model', 'sort', 'hp', ...F].forEach(n => $(n) && $(n).addEventListener('change', apply));

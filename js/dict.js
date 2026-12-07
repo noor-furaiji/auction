@@ -30,7 +30,25 @@ const DICT={
 "캐딜락": "Cadillac",
 "GMC": "GMC",
 "재규어": "Jaguar",
-"크라이슬러": "Chrysler"
+"크라이슬러": "Chrysler",
+"쉐보레(GM대우)": "Chevrolet",
+"르노코리아(삼성)": "Renault Korea (Samsung)",
+"르노코리아": "Renault Korea",
+"KGM": "KGM (SsangYong)",
+"도요타": "Toyota",
+"쌍용": "SsangYong",
+"대우": "Daewoo",
+"르노삼성": "Renault Samsung",
+"인피니티": "Infiniti",
+"시트로엥": "Citroen",
+"피아트": "Fiat",
+"벤틀리": "Bentley",
+"람보르기니": "Lamborghini",
+"페라리": "Ferrari",
+"롤스로이스": "Rolls-Royce",
+"애스턴마틴": "Aston Martin",
+"DS": "DS",
+"BYD": "BYD"
 },
 "SUB": [
 [
@@ -536,6 +554,278 @@ const DICT={
 [
 "뉴",
 "New "
+],
+[
+"스타렉스",
+"Starex"
+],
+[
+"특장",
+"Special-body"
+],
+[
+"트럭",
+"Truck"
+],
+[
+"왜건",
+"Wagon"
+],
+[
+"웨건",
+"Wagon"
+],
+[
+"장애인용",
+"Disabled-use"
+],
+[
+"해치백",
+"Hatchback"
+],
+[
+"세이프티팩",
+"Safety Pack"
+],
+[
+"액티언",
+"Actyon"
+],
+[
+"장축저상",
+"Long Low-floor"
+],
+[
+"저상",
+"Low-floor"
+],
+[
+"싱글컴프",
+"Single Comp"
+],
+[
+"듀얼컴프",
+"Dual Comp"
+],
+[
+"트윈컴프",
+"Twin Comp"
+],
+[
+"시빅",
+"Civic"
+],
+[
+"뷰티풀",
+"Beautiful"
+],
+[
+"뷰티",
+"Beauty"
+],
+[
+"디자인라인",
+"Design Line"
+],
+[
+"하이-슈퍼",
+"Hi-Super"
+],
+[
+"렌터카용",
+"Rental"
+],
+[
+"렌터카",
+"Rental"
+],
+[
+"피버",
+"Fever"
+],
+[
+"에코",
+"Eco"
+],
+[
+"수직형",
+"Vertical"
+],
+[
+"2단",
+"2-tier"
+],
+[
+"케어플러스",
+"Care Plus"
+],
+[
+"크로스컨트리",
+"Cross Country"
+],
+[
+"패키지",
+"Package"
+],
+[
+"전기",
+"Electric"
+],
+[
+"에어로타운",
+"Aero Town"
+],
+[
+"에어로",
+"Aero"
+],
+[
+"표준형",
+"Standard"
+],
+[
+"휠체어",
+"Wheelchair"
+],
+[
+"리프트",
+"Lift"
+],
+[
+"얼티밋에디션",
+"Ultimate Edition"
+],
+[
+"얼티밋",
+"Ultimate"
+],
+[
+"메트로",
+"Metro"
+],
+[
+"밀리언스페셜",
+"Million Special"
+],
+[
+"알칸타라팩",
+"Alcantara Pack"
+],
+[
+"코어",
+"Core"
+],
+[
+"수동식",
+"Manual"
+],
+[
+"카고",
+"Cargo"
+],
+[
+"모던",
+"Modern"
+],
+[
+"스폐셜",
+"Special"
+],
+[
+"스페셜",
+"Special"
+],
+[
+"어메이징",
+"Amazing"
+],
+[
+"냉온장탑차",
+"Hot/Cold Box Truck"
+],
+[
+"스마트팩",
+"Smart Pack"
+],
+[
+"아머",
+"Armor"
+],
+[
+"스포트백",
+"Sportback"
+],
+[
+"프리미어",
+"Premier"
+],
+[
+"도요타",
+"Toyota"
+],
+[
+"익스클루시브",
+"Exclusive"
+],
+[
+"프레스티지",
+"Prestige"
+],
+[
+"노블레스",
+"Noblesse"
+],
+[
+"시그니처",
+"Signature"
+],
+[
+"인스퍼레이션",
+"Inspiration"
+],
+[
+"캘리그래피",
+"Calligraphy"
+],
+[
+"프리미엄",
+"Premium"
+],
+[
+"럭셔리",
+"Luxury"
+],
+[
+"스마트",
+"Smart"
+],
+[
+"트렌디",
+"Trendy"
+],
+[
+"밴",
+"Van"
+],
+[
+"그랜드",
+"Grand"
+],
+[
+"스포츠백",
+"Sportback"
+],
+[
+"킹캡",
+"King Cab"
+],
+[
+"더블캡",
+"Double Cab"
+],
+[
+"슈퍼캡",
+"Super Cab"
 ]
 ],
 "WORD": {
@@ -795,6 +1085,11 @@ const DICT={
 "NF쏘나타": "NF Sonata",
 "제네시스DH": "Genesis DH",
 "신형K5": "New K5",
-"3인승(스마트)": "3-seater (Smart)"
+"3인승(스마트)": "3-seater (Smart)",
+"세부등급": "",
+"없음": "",
+"도요타": "Toyota",
+"렌터카용": "(ex-rental)",
+"장애인용": "(disabled-use)"
 }
 };

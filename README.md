@@ -1,13 +1,15 @@
 # AutoMatch Korea · Auction Catalog
 
-Weekly buyer catalog for Korean used-car auctions.
+One link for everything:
 
-- **Buyer link:** `index.html` (shows the cars in `catalog.json`)
-- **Builder:** `admin.html` (upload the auction Excel, set EUR/USD rates, then download the buyer file, `catalog.json` or an English Excel)
+- **Buyers:** https://noor-furaiji.github.io/auction/
+- **Builder (you):** https://noor-furaiji.github.io/auction/#admin
 
 ## Weekly update
-1. Open `admin.html`, enter the auction date and the EUR/USD rates, and upload the auction Excel.
-2. Click **Download catalog.json**.
-3. In this repo, go to **Add file → Upload files**, drop `catalog.json`, and **Commit**. The buyer link updates in about a minute.
+1. Open the builder link, check the EUR/USD rates.
+2. Upload the auction file: Kolon/Autohub `.xlsx` or K Car `WEEKLY_CAR_LIST_*.xls`. The format and the K Car date are detected automatically.
+3. Click **Publish to website**. Each auction is kept separately; buyers switch between them at the top. Past auctions drop off automatically.
+
+Publishing needs a GitHub fine-grained token (Contents: read/write on this repo), pasted once per device under "GitHub key".
 
 Translations live in `js/dict.js`. Words added in the builder are saved on that device only.
