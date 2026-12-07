@@ -130,7 +130,7 @@ window.startAdmin = function (published) {
   // ---- Publish straight to GitHub ----
   const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
   $('pub').addEventListener('click', async () => {
-    const tok = $('tok').value.trim(), m = $('pmsg');
+    const tok = $('tok').value.replace(/\s+/g, ''), m = $('pmsg');
     if (!tok) { m.className = 'msg err'; m.textContent = 'Add your GitHub token first (open “GitHub key” below), or use Download catalog.json and upload it on GitHub.'; $('tok').closest('details').open = true; return; }
     saveSet(); $('pub').disabled = true; m.className = 'msg'; m.textContent = 'Publishing…';
     const h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
@@ -141,7 +141,8 @@ window.startAdmin = function (published) {
         sha = (await meta.json()).sha;
         const raw = await fetch(API + '?ref=main', { headers: { ...h, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
         if (raw.ok) { try { base = JSON.parse(await raw.text()); if (!base.auctions) base = { auctions: base.cars ? [{ id: 'kolon', name: 'Kolon Auction', date: base.date, cars: base.cars }] : [] }; } catch (e) { } }
-      } else if (meta.status === 401 || meta.status === 403) throw new Error('GitHub refused the token. Check it has Contents: Read and write on ' + repo + '.');
+      } else if (meta.status === 401) throw new Error('GitHub says this token is wrong or expired (401). Paste the full token again, starting with github_pat_.');
+      else if (meta.status === 403 || meta.status === 404) throw new Error(`This token can't reach the ${repo} repo (${meta.status}). Make a token with Repository access → ${repo} and Contents → Read and write.`);
       const s = site(base), names = s.auctions.map(a => `${a.name} ${a.date}`).join(', ') || 'empty';
       const put = await fetch(API, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'Update catalog: ' + names, content: b64(JSON.stringify(s)), sha, branch: 'main' }) });
       if (!put.ok) throw new Error('GitHub error ' + put.status + ': ' + ((await put.json().catch(() => ({}))).message || ''));
