@@ -25,8 +25,8 @@
     let s = t;
     s = s.replace(/\((\d+)세대([^)]*)\)/g, gen).replace(/^(\d+)세대/, (_, n) => (ORD[n] || n + 'th') + ' Gen')
       .replace(/(\d+)인승/g, '$1-seater').replace(/(\d+(?:\.\d+)?)톤/g, '$1t').replace(/(\d+)년/g, "'$1");
-    for (const k in extra) if (k.length > 1) s = s.split(k).join(extra[k]);
     for (const [k, v] of SUB) s = s.split(k).join(v);
+    for (const k in extra) if (k.length > 1) s = s.split(k).join(extra[k]); // your own saved words fill what is left
     s = s.replace(/([a-z])([A-Z0-9(])/g, '$1 $2').replace(/([A-Za-z])\(/g, '$1 (').replace('F/L', ' F/L');
     const left = s.match(/[가-힣]+/g);
     if (left) missing.add(t); // report the whole original word, so it can be translated as one
