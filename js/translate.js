@@ -29,7 +29,7 @@
     for (const [k, v] of SUB) s = s.split(k).join(v);
     s = s.replace(/([a-z])([A-Z0-9(])/g, '$1 $2').replace(/([A-Za-z])\(/g, '$1 (').replace('F/L', ' F/L');
     const left = s.match(/[가-힣]+/g);
-    if (left) left.forEach(w => missing.add(w));
+    if (left) missing.add(t); // report the whole original word, so it can be translated as one
     return s.trim();
   }
 
