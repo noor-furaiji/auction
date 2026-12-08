@@ -57,7 +57,7 @@ window.startAdmin = function (published) {
     </div>
     <p class="msg" id="pmsg"></p>
     <details><summary class="msg" style="cursor:pointer">GitHub key (needed once per device for “Publish”)</summary>
-      <div class="fields" style="margin-top:10px"><label>GitHub token<input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></label></div>
+      <div class="fields" style="margin-top:10px"><label>GitHub token<input id="tok" type="text" name="ghkey-noautofill" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Paste github_pat_… here" style="-webkit-text-security:disc"></label></div>
       <div class="btns" style="margin-top:8px"><button class="btn" id="ttest" type="button">Test token</button></div>
       <p class="msg" id="tmsg"></p>
       <ol class="steps"><li>GitHub → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
@@ -86,9 +86,10 @@ window.startAdmin = function (published) {
     $('live').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { removed.add(b.dataset.rm); live(); preview(); }));
   }
   function preview() { const s = site(); renderCatalog(s, app, { all: true, active: parsed ? $('auc').value : undefined }); }
-  function saveSet() { try { localStorage.setItem('ac-set', JSON.stringify({ eur: +$('eur').value || 0, usd: +$('usd').value || 0, phone: $('phone').value })); localStorage.setItem('ac-tok', $('tok').value.trim()); } catch (e) { } }
+  function saveSet() { try { localStorage.setItem('ac-set', JSON.stringify({ eur: +$('eur').value || 0, usd: +$('usd').value || 0, phone: $('phone').value })); { const v = $('tok').value.replace(/\s+/g, ''); if (goodTok(v)) localStorage.setItem('ac-tok', v); } } catch (e) { } }
   ['eur', 'usd', 'phone', 'date', 'auc'].forEach(id => $(id).addEventListener('change', () => { saveSet(); preview(); }));
   $('tok').addEventListener('change', saveSet);
+  const goodTok = v => /^(github_pat_|ghp_)/.test(v);
 
   function run() {
     try {
@@ -151,7 +152,8 @@ window.startAdmin = function (published) {
   // ---- Publish straight to GitHub ----
   const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
   $('pub').addEventListener('click', async () => {
-    const tok = $('tok').value.replace(/\s+/g, ''), m = $('pmsg');
+    let tok = $('tok').value.replace(/\s+/g, ''); const m = $('pmsg');
+    if (!goodTok(tok)) { try { const saved = localStorage.getItem('ac-tok') || ''; if (goodTok(saved)) { tok = saved; $('tok').value = saved; } } catch (e) { } }
     if (!tok) { m.className = 'msg err'; m.textContent = 'Add your GitHub token first (open “GitHub key” below), or use Download catalog.json and upload it on GitHub.'; $('tok').closest('details').open = true; return; }
     if (!(+$('eur').value) && !(+$('usd').value)) { m.className = 'msg err'; m.textContent = '✗ Add at least one exchange rate (EUR or USD) in section 1 first.'; $('eur').focus(); return; }
     saveSet(); $('pub').disabled = true; m.className = 'msg'; m.textContent = 'Checking token…';
