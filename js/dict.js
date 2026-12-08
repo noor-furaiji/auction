@@ -1367,6 +1367,7 @@ const DICT={
 "도요타": "Toyota",
 "렌터카용": "(ex-rental)",
 "장애인용": "(disabled-use)",
-"레이": "Ray"
+"레이": "Ray",
+"이-밸류": "E-Value"
 }
 };
