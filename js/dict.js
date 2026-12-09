@@ -1102,6 +1102,74 @@ const DICT={
 [
 "스파이더",
 "Spyder"
+],
+[
+"(일반인)",
+"(general use)"
+],
+[
+"일반인",
+"General use"
+],
+[
+"(하이)",
+"(High)"
+],
+[
+"그린시티",
+"Green City"
+],
+[
+"레더",
+"Leather"
+],
+[
+"무쏘",
+"Musso"
+],
+[
+"미닫이탑차",
+"Sliding-door Box Truck"
+],
+[
+"브라운",
+"Brown"
+],
+[
+"스타일패키지",
+"Style Package"
+],
+[
+"시그니쳐",
+"Signature"
+],
+[
+"시에나",
+"Sienna"
+],
+[
+"재즈",
+"Jazz"
+],
+[
+"쿠가",
+"Kuga"
+],
+[
+"트랜디",
+"Trendy"
+],
+[
+"티타늄",
+"Titanium"
+],
+[
+"펠린",
+"Feline"
+],
+[
+"피카소",
+"Picasso"
 ]
 ],
 "WORD": {
@@ -1368,6 +1436,8 @@ const DICT={
 "렌터카용": "(ex-rental)",
 "장애인용": "(disabled-use)",
 "레이": "Ray",
-"이-밸류": "E-Value"
+"이-밸류": "E-Value",
+"(일반인)": "(general use)",
+"(하이)": "(High)"
 }
 };
