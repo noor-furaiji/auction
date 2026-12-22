@@ -165,7 +165,7 @@ window.renderCatalog = function (SITE, root, opts) {
     const price = c.krw ? `<div dir="ltr"><div class="big">${sym()}${nf(v)}</div><div class="small">₩${nf(c.krw)}</div></div>` : `<div class="tba">${T.tba}</div>`;
     const ph = c.ph || [];
     return `<article class="car${on ? ' sel' : ''}${ph.length ? ' hasph' : ''}" data-lot="${esc(c.lot)}">
-${ph.length ? `<button type="button" class="cph" data-ph="1" aria-label="${T.photosL} (${ph.length})"><img src="${esc(img(ph[0]))}" alt="" loading="lazy">${ph.length > 1 ? `<span class="badge">📷 ${ph.length}</span>` : ''}</button>` : ''}
+${ph.length ? `<button type="button" class="cph" data-ph="1" aria-label="${T.photosL} (${ph.length})"><img src="${esc(img(ph[0]))}" alt="" loading="lazy" referrerpolicy="no-referrer">${ph.length > 1 ? `<span class="badge">📷 ${ph.length}</span>` : ''}</button>` : ''}
 <div class="row1"><div dir="ltr" class="nm"><div class="mk">${esc(c.b)}</div><div class="md">${esc(c.m)}</div></div><span class="lot" dir="ltr">#${esc(c.lot)}${c.lane ? `<i>${esc(c.lane)}</i>` : ''}</span></div>
 <div class="specs"><span><b>${c.y || '–'}</b></span><span><b dir="ltr">${c.km ? nf(c.km) : '–'}</b> ${T.kmU}</span>${[c.fu, c.gear, c.col, c.loc].filter(Boolean).map(x => `<span>${esc(tv(x))}</span>`).join('')}</div>
 <div class="tags">${c.gr ? `<span class="tag g">${T.grade} ${esc(c.gr)}</span>` : ''}${c.acc ? `<span class="tag${c.acc === 'No accident' ? ' ok' : ''}">${esc(tv(c.acc))}</span>` : ''}${c.rp || c.wd ? `<span class="tag">${[c.rp && T.rp(c.rp), c.wd && T.wd(c.wd)].filter(Boolean).join(' · ')}</span>` : ''}${(c.fl || []).map(f => `<span class="tag bad">${esc(tv(f))}</span>`).join('')}${c.h ? `<span class="tag">${esc(tv(c.h))}</span>` : ''}${c.soh ? `<span class="tag">${T.battery} ${esc(c.soh)}%</span>` : ''}</div>
@@ -218,7 +218,7 @@ ${ph.length ? `<button type="button" class="cph" data-ph="1" aria-label="${T.pho
   let vl = [], vi = 0;
   const vgo = i => { vi = Math.max(0, Math.min(vl.length - 1, i)); $('vtrack').children[vi]?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); $('vcount').textContent = `${vi + 1} / ${vl.length}`; };
   const vclose = () => { $('viewer').hidden = true; document.body.style.overflow = ''; };
-  function vopen(c) { vl = c.ph || []; if (!vl.length) return; $('vtitle').textContent = `${c.b} ${c.m} #${c.lot}`; $('vtrack').innerHTML = vl.map((p, i) => `<figure><img src="${esc(img(p))}" alt="${i + 1}"></figure>`).join(''); $('viewer').hidden = false; document.body.style.overflow = 'hidden'; vi = 0; $('vtrack').scrollLeft = 0; $('vcount').textContent = `1 / ${vl.length}`; $('vclose').focus(); }
+  function vopen(c) { vl = c.ph || []; if (!vl.length) return; $('vtitle').textContent = `${c.b} ${c.m} #${c.lot}`; $('vtrack').innerHTML = vl.map((p, i) => `<figure><img src="${esc(img(p))}" alt="${i + 1}" referrerpolicy="no-referrer"></figure>`).join(''); $('viewer').hidden = false; document.body.style.overflow = 'hidden'; vi = 0; $('vtrack').scrollLeft = 0; $('vcount').textContent = `1 / ${vl.length}`; $('vclose').focus(); }
   $('vtrack').addEventListener('scroll', () => { const w = $('vtrack').clientWidth; if (w) { vi = Math.round($('vtrack').scrollLeft / w); $('vcount').textContent = `${vi + 1} / ${vl.length}`; } }, { passive: true });
   $('vclose').addEventListener('click', vclose); $('vprev').addEventListener('click', () => vgo(vi - 1)); $('vnext').addEventListener('click', () => vgo(vi + 1));
   if (window.__acKey) document.removeEventListener('keydown', window.__acKey);

@@ -43,7 +43,9 @@ window.startAdmin = function (published) {
   <section class="panel">
     <h2>Photos (optional)</h2>
     <p class="msg">Name each photo with its lot number, e.g. <b>1046.jpg</b>, <b>1046-2.jpg</b>, <b>1046 (3).jpg</b>. The first photo of a lot is its cover. Photos stay with the lot when you re-upload the same auction.</p>
-    <label class="drop" id="phdrop"><input id="phfile" type="file" accept="image/*" multiple hidden><b>Tap to choose photos</b> or drop them here</label>
+    <div class="btns"><button class="btn acc" id="phpaste" type="button">📷 Paste photos from Kolon</button><a class="btn" href="tools/getphotos.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">How to get the Get photos button</a></div>
+    <textarea id="phtext" hidden placeholder="Press Ctrl+V here to paste the photos copied by Get photos" style="width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit"></textarea>
+    <label class="drop" id="phdrop"><input id="phfile" type="file" accept="image/*" multiple hidden><b>Or add your own photos</b> (tap or drop)</label>
     <p class="msg" id="phmsg"></p>
     <div class="phlist" id="phlist"></div>
   </section>
@@ -123,6 +125,20 @@ window.startAdmin = function (published) {
     phlist(); preview();
     if (bad.length) { $('phmsg').className = 'msg err'; $('phmsg').textContent += ` Skipped (name must start with the lot number): ${bad.join(', ')}`; }
   }
+  function takePasted(txt) {
+    let d; try { d = JSON.parse(txt); } catch (e) { return false; }
+    if (!d || !Array.isArray(d.items)) return false;
+    const lots = new Set(parsed ? parsed.cars.map(c => c.lot) : []); let n = 0;
+    for (const [lot, url] of d.items) { if (!/^https:\/\//.test(url)) continue; const cur = phByLot[lot] || oldPh()[lot] || []; phByLot[lot] = [url, ...cur.filter(p => p !== url)]; n++; }
+    phlist(); preview();
+    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from Kolon.` + (parsed ? '' : ' Upload the Excel too, then Publish.') + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
+    $('phtext').hidden = true; $('phtext').value = ''; return true;
+  }
+  $('phpaste').addEventListener('click', async () => {
+    try { const t = await navigator.clipboard.readText(); if (takePasted(t)) return; } catch (e) { }
+    $('phtext').hidden = false; $('phtext').focus(); $('phmsg').className = 'msg'; $('phmsg').textContent = 'Press Ctrl+V in the box above. (Click Get photos on the Kolon page first.)';
+  });
+  $('phtext').addEventListener('input', () => { if (!$('phtext').value.trim()) return; if (!takePasted($('phtext').value.trim())) { $('phmsg').className = 'msg err'; $('phmsg').textContent = 'That is not a Get photos list. Click Get photos on the Kolon page, then paste again.'; } });
   $('phfile').addEventListener('change', e => { addPhotos([...e.target.files]); e.target.value = ''; });
   { const d = $('phdrop'); d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); }); d.addEventListener('dragleave', () => d.classList.remove('over'));
     d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); addPhotos([...e.dataTransfer.files]); }); }
@@ -228,15 +244,14 @@ window.startAdmin = function (published) {
       published = s; removed = new Set(); live();
       // tidy up: delete photo folders of auctions that are no longer on the site (best effort)
       try {
-        const keep = new Set([...used].map(p => p.split('/')[1]));
+        const keep = new Set([...used].filter(p => p.startsWith('photos/')).map(p => p.split('/')[1]));
         const dirs = await fetch(ROOT + 'photos?ref=main', { headers: h, cache: 'no-store' });
         if (dirs.ok) for (const d of await dirs.json()) {
           if (d.type !== 'dir' || keep.has(d.name)) continue;
           const fl = await fetch(ROOT + 'photos/' + d.name + '?ref=main', { headers: h, cache: 'no-store' });
           if (fl.ok) for (const f of await fl.json()) await fetch(ROOT + f.path, { method: 'DELETE', headers: h, body: JSON.stringify({ message: 'Remove old photo', sha: f.sha, branch: 'main' }) });
         }
-        const files = await fetch(ROOT + 'photos/' + [...keep][0] + '?ref=main', { headers: h, cache: 'no-store' });
-        for (const dir of keep) { const fl = dir === [...keep][0] ? files : await fetch(ROOT + 'photos/' + dir + '?ref=main', { headers: h, cache: 'no-store' });
+        for (const dir of keep) { const fl = await fetch(ROOT + 'photos/' + dir + '?ref=main', { headers: h, cache: 'no-store' });
           if (fl.ok) for (const f of await fl.json()) if (!used.has(f.path)) await fetch(ROOT + f.path, { method: 'DELETE', headers: h, body: JSON.stringify({ message: 'Remove unused photo', sha: f.sha, branch: 'main' }) }); }
       } catch (e) { }
       m.className = 'msg'; m.textContent = `✓ Published (${names}). Buyers see it at ${location.origin + location.pathname} in about 1 minute.`;
@@ -250,7 +265,7 @@ window.startAdmin = function (published) {
   $('dlJson').addEventListener('click', () => download('catalog.json', new Blob([JSON.stringify(site())], { type: 'application/json' })));
   $('dlHtml').addEventListener('click', async () => {
     const [css, js] = await Promise.all(['css/style.css', 'js/catalog.js'].map(u => fetch(u).then(r => r.text())));
-    const s = site(); s.auctions = s.auctions.filter(a => a.id === $('auc').value).map(a => ({ ...a, cars: a.cars.map(c => c.ph ? { ...c, ph: c.ph.filter(p => !pending[p]).map(p => new URL(p, location.href).href) } : c) }));
+    const s = site(); s.auctions = s.auctions.filter(a => a.id === $('auc').value).map(a => ({ ...a, cars: a.cars.map(c => c.ph ? { ...c, ph: c.ph.filter(p => !pending[p]).map(p => /^https?:/.test(p) ? p : new URL(p, location.href).href) } : c) }));
     const json = JSON.stringify(s).replace(/</g, '\\u003c');
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(NAMES[$('auc').value])} ${esc($('date').value)} · AutoMatch Korea</title>
