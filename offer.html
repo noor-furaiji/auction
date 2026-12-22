@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Offer sheets · AutoMatch Korea</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d2240;--accent:#e4572e;--bg:#f4f6f9;--line:#e3e7ee;--text:#1b2433;--muted:#667085;--panel:#eef1f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif}
+.ctl{max-width:900px;margin:0 auto;padding:24px 16px;display:grid;gap:12px}
+.ctl h1{margin:0;font-size:24px;color:var(--navy)}
+.ctl p{margin:0;color:var(--muted);font-size:14px}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;border-radius:10px;padding:0 18px;font:600 15px Inter,sans-serif;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:0 14px;min-height:44px;font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.msg{font-size:14px;color:var(--muted)}.msg.err{color:#c0362c}
+.sheets{max-width:900px;margin:0 auto 60px;padding:0 16px;display:grid;gap:24px}
+.sheet{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 2px 12px rgba(13,34,64,.08);break-inside:avoid;page-break-inside:avoid}
+.sh{background:#17212f;color:#fff;padding:22px 26px}
+.sh h2{margin:0;font-size:26px;line-height:1.2}
+.sh p{margin:6px 0 0;color:#c7cfdb;font-size:15px}
+.mid{display:grid;grid-template-columns:3fr 2fr}
+.ph{background:#222;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#888}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.kv{background:var(--panel);padding:18px 24px;display:grid;align-content:space-between;gap:10px}
+.kv small{display:block;color:var(--muted);font-size:13px}
+.kv b{font-size:20px}
+.kv .price b{font-size:30px;color:var(--text)}
+.kv .price span{display:block;color:var(--muted);font-size:13px}
+.det{padding:14px 26px 20px}
+.det table{width:100%;border-collapse:collapse;font-size:15px}
+.det td{padding:8px 0;border-top:1px solid var(--line)}
+.det td:first-child{font-weight:700;width:38%}
+.ok{color:#0b7a43;font-weight:600}.warn{color:#b42318;font-weight:600}
+.foot{display:flex;justify-content:space-between;padding:0 26px 16px;color:var(--muted);font-size:12px}
+.foot b{color:var(--navy)}
+@media(max-width:640px){.mid{grid-template-columns:1fr}.sh h2{font-size:21px}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .ctl{display:none}
+  .sheets{display:block;max-width:none;padding:0;margin:0}
+  .sheet{box-shadow:none;border:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .sh,.kv,.ph,.ins .cell{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="ctl">
+  <h1>Offer sheets</h1>
+  <p>Paste the buyer's WhatsApp list (or just lot numbers like 1273, 1292). One sheet per car with photo, details and starting price. Then <b>Save as PDF</b>.</p>
+  <textarea id="in" placeholder="Hi, I want to bid on these cars (Kolon Auction, …):&#10;#1273 – Mercedes-Benz …&#10;#1292 – Audi …"></textarea>
+  <div class="row">
+    <label class="msg">Auction <select id="auc" class="btn" style="font-weight:500"></select></label>
+    <span class="seg" id="cur"><button type="button" data-c="EUR" aria-pressed="true">€ EUR</button><button type="button" data-c="USD" aria-pressed="false">$ USD</button></span>
+    <button class="btn" id="go" type="button">Make sheets</button>
+    <button class="btn main" id="pdf" type="button">Save as PDF</button>
+  </div>
+  <p class="msg" id="msg"></p>
+</div>
+<div class="sheets" id="out"></div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = n => Math.round(n).toLocaleString('en-US');
+  const NAMES = { kolon: 'Kolon Auto Auction', kcar: 'K Car Auction' };
+  let site = { auctions: [] }, cur = 'EUR';
+  try { const p = new URLSearchParams(location.search); if (p.get('lots')) $('in').value = p.get('lots'); if (p.get('cur')) cur = p.get('cur'); } catch (e) { }
+
+  function lotsFrom(t) {
+    const hashes = [...t.matchAll(/#\s*(\d{3,6})/g)].map(m => m[1]);
+    return [...new Set(hashes.length ? hashes : [...t.matchAll(/\b(\d{3,6})\b/g)].map(m => m[1]))];
+  }
+  function sheet(c, a) {
+    const rate = site[cur.toLowerCase()], sym = cur === 'EUR' ? '€' : '$';
+    const d = a.date ? new Date(a.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const acc = c.acc ? `<span class="${c.acc === 'No accident' ? 'ok' : (c.acc === 'Frame repair' ? 'warn' : '')}">${esc(c.acc)}</span>` : '–';
+    const rows = [['Lot number', '#' + esc(c.lot) + (c.lane ? ' · Lane ' + esc(c.lane) : '')], ['Auction date', esc(d)], ['Gearbox', esc(c.gear || '–')], ['Color', esc(c.col || '–')],
+      ['Inspection grade', esc(c.gr || '–')], ['Accident history', acc]];
+    if (c.rp || c.wd) rows.push(['Body work', [c.rp && c.rp + ' parts replaced', c.wd && c.wd + ' parts welded'].filter(Boolean).join(' · ')]);
+    if ((c.fl || []).length) rows.push(['Warning', `<span class="warn">${esc(c.fl.join(', '))}</span>`]);
+    return `<article class="sheet">
+  <div class="sh"><h2>${esc(c.b)} ${esc(c.m)}</h2><p>${esc(NAMES[a.id] || a.name)}, South Korea · Lot #${esc(c.lot)}</p></div>
+  <div class="mid">
+    <div class="ph">${(c.ph || [])[0] ? `<img src="${esc(c.ph[0])}" alt="" referrerpolicy="no-referrer">` : 'No photo'}</div>
+    <div class="kv">
+      <div><small>Year</small><b>${c.y || '–'}</b></div>
+      <div><small>Mileage</small><b>${c.km ? nf(c.km) + ' km' : '–'}</b></div>
+      <div><small>Fuel</small><b>${esc(c.fu || '–')}</b></div>
+      <div class="price"><small>Auction starting price</small>${c.krw && rate ? `<b>${sym}${nf(c.krw / rate)}</b><span>₩${nf(c.krw)}</span>` : '<b>Price TBA</b>'}</div>
+    </div>
+  </div>
+  <div class="det"><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table></div>
+  <div class="foot"><span><b>AutoMatch Korea</b> · automatchkorea.com</span><span>${rate ? `1 ${cur} = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2 })} KRW` : ''}</span></div>
+</article>`;
+  }
+  function make() {
+    const a = site.auctions.find(x => x.id + x.date === $('auc').value) || site.auctions[0];
+    const lots = lotsFrom($('in').value);
+    if (!a) { $('msg').className = 'msg err'; $('msg').textContent = 'No auction is published yet.'; return; }
+    if (!lots.length) { $('msg').className = 'msg err'; $('msg').textContent = 'Paste the buyer’s list or some lot numbers first.'; $('out').innerHTML = ''; return; }
+    const by = new Map(a.cars.map(c => [String(c.lot), c]));
+    const found = lots.filter(l => by.has(l)), miss = lots.filter(l => !by.has(l));
+    found.sort((x, y) => +x - +y);
+    $('out').innerHTML = found.map(l => sheet(by.get(l), a)).join('');
+    $('msg').className = miss.length ? 'msg err' : 'msg';
+    $('msg').textContent = `${found.length} sheets made.` + (miss.length ? ` Not found in ${a.name} ${a.date}: #${miss.join(', #')}` : '');
+  }
+  $('go').onclick = make;
+  $('in').addEventListener('input', () => { clearTimeout(window.__t); window.__t = setTimeout(make, 400); });
+  $('pdf').onclick = () => { if (!$('out').children.length) make(); setTimeout(() => window.print(), 300); };
+  $('cur').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.c; $('cur').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); make(); });
+  fetch('catalog.json?v=' + Date.now()).then(r => r.json()).then(d => {
+    site = d.auctions ? d : { eur: d.eur, usd: d.usd, auctions: [{ id: 'kolon', name: 'Kolon Auction', date: d.date, cars: d.cars }] };
+    $('auc').innerHTML = site.auctions.map(a => `<option value="${esc(a.id + a.date)}">${esc(a.name)} · ${esc(a.date)}</option>`).join('');
+    if (!site.usd) $('cur').hidden = true;
+    $('cur').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === cur));
+    if ($('in').value) make();
+  }).catch(() => { $('msg').className = 'msg err'; $('msg').textContent = 'Could not load the catalog.'; });
+}
+</script>
+</body>
+</html>
