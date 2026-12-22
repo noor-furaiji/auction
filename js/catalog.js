@@ -106,17 +106,15 @@ window.renderCatalog = function (SITE, root, opts) {
     <select data-r="brand" aria-label="Brand"></select>
     <select data-r="model" aria-label="Model"></select>
     <select data-r="sort" aria-label="Sort"><option value="">${T.sort}</option>${['pa', 'pd', 'yd', 'ya', 'ka', 'ga'].map(k => `<option value="${k}">${T[k]}</option>`).join('')}</select>
-    <button class="morebtn" data-r="mf" type="button" aria-expanded="false">${T.more}</button>
   </div>
-  <div class="mf" data-r="mfp" hidden>
+  <div class="mf" data-r="mfp">
     <label>${T.y1}<select data-r="y1"><option value="0">${T.any}</option>${years.map(y => `<option>${y}</option>`).join('')}</select></label>
     <label>${T.y2}<select data-r="y2"><option value="0">${T.any}</option>${years.map(y => `<option>${y}</option>`).join('')}</select></label>
     <label><span>${T.p1} (<b data-r="s1">€</b>)</span><input data-r="p1" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></label>
     <label><span>${T.p2} (<b data-r="s2">€</b>)</span><input data-r="p2" type="number" inputmode="numeric" min="0" step="500" placeholder="${T.any}"></label>
     <label>${T.km}<select data-r="km"><option value="0">${T.any}</option>${[30000, 50000, 80000, 100000, 150000, 200000].map(k => `<option value="${k}">${T.upto(nf(k))}</option>`).join('')}</select></label>
     ${opt('fu')}${opt('gear')}${opt('acc')}
-    <label>${T.gr}<select data-r="gr"><option value="">${T.any}</option><option value="A">${T.gA}</option><option value="AB">${T.gAB}</option><option value="ABC">${T.gABC}</option></select></label>
-    ${opt('h')}${opt('col')}${opt('loc')}${opt('lane')}
+    ${opt('col')}${opt('loc')}${opt('lane')}
     <label class="ck"><input data-r="hp" type="checkbox"> ${T.hp}</label>
   </div>
 </div></div>
@@ -141,7 +139,7 @@ window.renderCatalog = function (SITE, root, opts) {
   const nPh = cars.filter(c => (c.ph || []).length).length;
   function tabs() {
     const cnt = g => cars.filter(c => g < 0 || c.gi === g).length;
-    $('tabs').innerHTML = (nPh ? `<button type="button" data-ph="1" class="phchip" aria-pressed="${onlyPh}">📷 ${T.withPh}<small>${nf(nPh)}</small></button>` : '') + [-1, 0, 1, 2, 3].filter(g => cnt(g))
+    $('tabs').innerHTML = [-1, 0, 1, 2, 3].filter(g => cnt(g))
       .map(g => `<button type="button" data-g="${g}" aria-pressed="${g === grp}">${esc(T.groups[g + 1])}<small>${nf(cnt(g))}</small></button>`).join('')
 ;
   }
@@ -158,7 +156,7 @@ window.renderCatalog = function (SITE, root, opts) {
     if (ms.includes(was)) m.value = was;
   }
   function syms() { $('s1').textContent = sym(); $('s2').textContent = sym(); }
-  const F = ['y1', 'y2', 'p1', 'p2', 'km', 'fu', 'gear', 'acc', 'gr', 'h', 'col', 'loc', 'lane'];
+  const F = ['y1', 'y2', 'p1', 'p2', 'km', 'fu', 'gear', 'acc', 'col', 'loc', 'lane'];
   const val = n => $(n) ? $(n).value : '';
   function card(c) {
     const on = sel.has(c.lot), v = conv(c.krw);
@@ -174,7 +172,7 @@ ${ph.length ? `<button type="button" class="cph" data-ph="1" aria-label="${T.pho
   function apply() {
     const q = $('q').value.trim().toLowerCase(), b = $('brand').value, md = $('model').value, s = $('sort').value;
     const y1 = +val('y1'), y2 = +val('y2'), p1 = +val('p1'), p2 = +val('p2'), km = +val('km'), gr = val('gr'), hp = $('hp').checked;
-    const eq = ['fu', 'gear', 'acc', 'h', 'col', 'loc', 'lane'].map(k => [k, val(k)]).filter(x => x[1]);
+    const eq = ['fu', 'gear', 'acc', 'col', 'loc', 'lane'].map(k => [k, val(k)]).filter(x => x[1]);
     list = cars.filter(c => (!onlyPh || (c.ph || []).length) && (grp < 0 || c.gi === grp) && (!b || c.b === b) && (!md || c.bm === md) && (!q || c.t.includes(q))
       && (!y1 || c.y >= y1) && (!y2 || c.y <= y2) && (!km || (c.km && c.km <= km)) && (!gr || (c.gr && gr.includes(c.gr[0])))
       && (!(p1 || p2 || hp) || c.krw) && (!p1 || conv(c.krw) >= p1) && (!p2 || conv(c.krw) <= p2) && eq.every(([k, v]) => c[k] === v));
@@ -183,8 +181,6 @@ ${ph.length ? `<button type="button" class="cph" data-ph="1" aria-label="${T.pho
     if (s === 'pa') list.sort((a, c) => (a.krw || 1e15) - (c.krw || 1e15)); else if (s === 'pd') list.sort((a, c) => c.krw - a.krw);
     else if (s === 'yd') list.sort((a, c) => c.y - a.y); else if (s === 'ya') list.sort((a, c) => (a.y || 1e4) - (c.y || 1e4));
     else if (s === 'ka') list.sort((a, c) => (a.km || 1e9) - (c.km || 1e9)); else if (s === 'ga') list.sort((a, c) => G(a) - G(c));
-    const act = F.filter(n => val(n) && val(n) !== '0').length + (hp ? 1 : 0);
-    $('mf').textContent = act ? `${T.more} (${act})` : T.more;
     shown = STEP; render();
   }
   function render() {
@@ -212,7 +208,6 @@ ${ph.length ? `<button type="button" class="cph" data-ph="1" aria-label="${T.pho
   $('brand').addEventListener('change', () => { models(); apply(); });
   ['model', 'sort', 'hp', ...F].forEach(n => $(n) && $(n).addEventListener('change', apply));
   ['q', 'p1', 'p2'].forEach(n => $(n).addEventListener('input', apply));
-  $('mf').addEventListener('click', () => { const p = $('mfp'), o = p.hidden; p.hidden = !o; $('mf').setAttribute('aria-expanded', o); });
   $('more').addEventListener('click', () => { shown += STEP; render(); });
   $('reset').addEventListener('click', () => { ['q', 'brand', 'model', 'sort', ...F].forEach(n => { if ($(n)) $(n).value = $(n).tagName === 'SELECT' ? $(n).options[0].value : ''; }); $('hp').checked = false; grp = -1; tabs(); brands(); models(); apply(); });
   let vl = [], vi = 0;
