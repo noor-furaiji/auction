@@ -48,7 +48,9 @@ const DICT={
 "롤스로이스": "Rolls-Royce",
 "애스턴마틴": "Aston Martin",
 "DS": "DS",
-"BYD": "BYD"
+"BYD": "BYD",
+"BYD(비야디)": "BYD",
+"한국쓰리축": "Korea 3-Axle"
 },
 "SUB": [
 [
@@ -1170,6 +1172,146 @@ const DICT={
 [
 "피카소",
 "Picasso"
+],
+[
+"그래피티에디션",
+"Graffiti Edition"
+],
+[
+"기어",
+"Gear"
+],
+[
+"네비",
+"Navi"
+],
+[
+"넥쏘",
+"Nexo"
+],
+[
+"레인져",
+"Ranger"
+],
+[
+"롱바디",
+"Long Body"
+],
+[
+"블루모션",
+"BlueMotion"
+],
+[
+"모션",
+"Motion"
+],
+[
+"법인전용",
+"(corporate)"
+],
+[
+"법인",
+"Corporate"
+],
+[
+"비틀",
+"Beetle"
+],
+[
+"샤토",
+"Chateau"
+],
+[
+"블루세이버",
+"Blue Saver"
+],
+[
+"세이버",
+"Saver"
+],
+[
+"셀렉션",
+"Selection"
+],
+[
+"스타일스페셜",
+"Style Special"
+],
+[
+"시티밴",
+"City Van"
+],
+[
+"아토",
+"Atto"
+],
+[
+"오리지널",
+"Original"
+],
+[
+"오토바이오그래피",
+"Autobiography"
+],
+[
+"인텐스",
+"Intense"
+],
+[
+"임원전용",
+"(executive)"
+],
+[
+"초장축고상",
+"Super Long High-deck"
+],
+[
+"클리오",
+"Clio"
+],
+[
+"타이칸",
+"Taycan"
+],
+[
+"트래버스",
+"Traverse"
+],
+[
+"트렌드",
+"Trend"
+],
+[
+"특판용",
+"(special sale)"
+],
+[
+"파노라믹",
+"Panoramic"
+],
+[
+"프로페셔널",
+"Professional"
+],
+[
+"플라잉스퍼",
+"Flying Spur"
+],
+[
+"플러스팩",
+"Plus Pack"
+],
+[
+"플럭스",
+"Flux"
+],
+[
+"하이루프",
+"High Roof"
+],
+[
+"활어운반차",
+"Live Fish Truck"
 ]
 ],
 "WORD": {

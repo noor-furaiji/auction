@@ -40,6 +40,13 @@ window.startAdmin = function (published) {
     </div>
     <p class="msg" id="status"></p>
   </section>
+  <section class="panel">
+    <h2>Photos (optional)</h2>
+    <p class="msg">Name each photo with its lot number, e.g. <b>1046.jpg</b>, <b>1046-2.jpg</b>, <b>1046 (3).jpg</b>. The first photo of a lot is its cover. Photos stay with the lot when you re-upload the same auction.</p>
+    <label class="drop" id="phdrop"><input id="phfile" type="file" accept="image/*" multiple hidden><b>Tap to choose photos</b> or drop them here</label>
+    <p class="msg" id="phmsg"></p>
+    <div class="phlist" id="phlist"></div>
+  </section>
   <section class="panel" id="missP" hidden>
     <h2>Words not translated yet</h2>
     <p class="msg">Type the English for each word (or leave it). Saved on this device and used next time too.</p>
@@ -72,7 +79,10 @@ window.startAdmin = function (published) {
   try { $('tok').value = localStorage.getItem('ac-tok') || ''; } catch (e) { }
   $('date').value = tomorrowKST();
 
-  const current = () => parsed && { id: $('auc').value, name: NAMES[$('auc').value], date: $('date').value, cars: parsed.cars.map(({ bi, t, bm, ...c }) => c) };
+  const phByLot = {}, pending = {};
+  const oldPh = () => { const a = (published.auctions || []).find(x => x.id === $('auc').value && x.date === $('date').value); const o = {}; (a ? a.cars : []).forEach(c => { if ((c.ph || []).length) o[c.lot] = c.ph; }); return o; };
+  const current = () => { if (!parsed) return null; const old = oldPh(); return { id: $('auc').value, name: NAMES[$('auc').value], date: $('date').value,
+    cars: parsed.cars.map(({ bi, t, bm, ph, ...c }) => { const p = phByLot[c.lot] || old[c.lot]; return p && p.length ? { ...c, ph: p } : c; }) }; };
   function site(base) {
     base = base || published;
     const cur = current(), t = todayKST();
@@ -85,7 +95,37 @@ window.startAdmin = function (published) {
     $('live').innerHTML = list.length ? `<p class="msg">Live now: ${list.map(a => `<span class="tag" style="display:inline-flex;gap:6px;align-items:center;margin:2px">${esc(a.name)} · ${esc(a.date)} · ${a.cars.length} cars${removed.has(a.id) ? ' <i>(will be removed)</i>' : ` <button type="button" class="link" data-rm="${esc(a.id)}" style="min-height:0">Remove</button>`}</span>`).join(' ')}</p>` : '<p class="msg">Nothing live yet.</p>';
     $('live').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { removed.add(b.dataset.rm); live(); preview(); }));
   }
-  function preview() { const s = site(); renderCatalog(s, app, { all: true, active: parsed ? $('auc').value : undefined }); }
+  function preview() { const s = site(); renderCatalog(s, app, { all: true, active: parsed ? $('auc').value : undefined, pending }); }
+  // ---- photos by lot number ----
+  function shrink(file) {
+    return new Promise((ok, no) => { const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82)); };
+      im.onerror = () => { URL.revokeObjectURL(url); no(new Error(file.name)); }; im.src = url; });
+  }
+  function phlist() {
+    const lots = new Set(parsed ? parsed.cars.map(c => c.lot) : []), all = { ...oldPh(), ...phByLot };
+    const entries = Object.entries(all).filter(([, v]) => v.length).sort((a, b) => (+a[0]) - (+b[0]));
+    const miss = entries.filter(([l]) => parsed && !lots.has(l)).map(([l]) => '#' + l);
+    $('phmsg').className = miss.length ? 'msg err' : 'msg';
+    $('phmsg').textContent = entries.length ? `${entries.reduce((n, [, v]) => n + v.length, 0)} photos for ${entries.length} cars.` + (miss.length ? ` Not in this auction's list: ${miss.join(', ')}. Check the lot numbers.` : '') : '';
+    $('phlist').innerHTML = entries.map(([l, v]) => v.map((p, i) => `<figure><img src="${esc(pending[p] || p)}" alt=""><figcaption>#${esc(l)}${v.length > 1 ? ` (${i + 1})` : ''}</figcaption><button type="button" data-l="${esc(l)}" data-i="${i}" aria-label="Remove">✕</button></figure>`).join('')).join('');
+    $('phlist').querySelectorAll('button').forEach(b => b.onclick = () => { const l = b.dataset.l, arr = (phByLot[l] || oldPh()[l] || []).slice(); arr.splice(+b.dataset.i, 1); phByLot[l] = arr; phlist(); preview(); });
+  }
+  async function addPhotos(files) {
+    const bad = []; let n = 0;
+    for (const f of files) {
+      const lot = (f.name.match(/^\s*#?(\d+)/) || [])[1];
+      if (!lot) { bad.push(f.name); continue; }
+      $('phmsg').textContent = `Preparing photo ${++n}…`;
+      try { const data = await shrink(f); const path = `photos/${$('auc').value}_${$('date').value}/${lot}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.jpg`;
+        pending[path] = data; phByLot[lot] = [...(phByLot[lot] || oldPh()[lot] || []), path]; } catch (e) { bad.push(f.name); }
+    }
+    phlist(); preview();
+    if (bad.length) { $('phmsg').className = 'msg err'; $('phmsg').textContent += ` Skipped (name must start with the lot number): ${bad.join(', ')}`; }
+  }
+  $('phfile').addEventListener('change', e => { addPhotos([...e.target.files]); e.target.value = ''; });
+  { const d = $('phdrop'); d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); }); d.addEventListener('dragleave', () => d.classList.remove('over'));
+    d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); addPhotos([...e.dataTransfer.files]); }); }
   function saveSet() { try { localStorage.setItem('ac-set', JSON.stringify({ eur: +$('eur').value || 0, usd: +$('usd').value || 0, phone: $('phone').value })); { const v = $('tok').value.replace(/\s+/g, ''); if (goodTok(v)) localStorage.setItem('ac-tok', v); } } catch (e) { } }
   ['eur', 'usd', 'phone', 'date', 'auc'].forEach(id => $(id).addEventListener('change', () => { saveSet(); preview(); }));
   $('tok').addEventListener('change', saveSet);
@@ -101,7 +141,7 @@ window.startAdmin = function (published) {
       $('status').textContent = `✓ ${fname}: ${parsed.name} detected · ${n.toLocaleString()} cars translated · ${np} without a starting price${parsed.missing.length ? ` · ${parsed.missing.length} words need a translation (below)` : ''}`;
       $('missP').hidden = !parsed.missing.length;
       $('miss').innerHTML = parsed.missing.map(w => `<label><span>${esc(w)}</span><input data-w="${esc(w)}" placeholder="English"></label>`).join('');
-      ['dlHtml', 'dlXlsx'].forEach(id => $(id).disabled = false);
+      ['dlHtml', 'dlXlsx'].forEach(id => $(id).disabled = false); phlist();
       preview();
     } catch (e) { $('status').className = 'msg err'; $('status').textContent = '✗ ' + e.message; }
   }
@@ -171,10 +211,34 @@ window.startAdmin = function (published) {
       } else if (meta.status === 401) throw new Error('GitHub says this token is wrong or expired (401). Paste the full token again, starting with github_pat_.');
       else if (meta.status === 403 || meta.status === 404) throw new Error(`This token can't reach the ${repo} repo (${meta.status}). Make a token with Repository access → ${repo} and Contents → Read and write.`);
       const s = site(base), names = s.auctions.map(a => `${a.name} ${a.date}`).join(', ') || 'empty';
+      const ROOT = API.replace(/catalog\.json$/, '');
+      const used = new Set(s.auctions.flatMap(a => a.cars.flatMap(c => c.ph || [])));
+      const ups = [...used].filter(p => pending[p]); let k = 0;
+      for (const p of ups) {
+        m.textContent = `Uploading photos ${++k} / ${ups.length}…`;
+        const r = await fetch(ROOT + p, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'Add photo', content: pending[p].split(',')[1], branch: 'main' }) });
+        if (r.status === 403 || r.status === 404) throw new Error(`The token can't write to “${repo}” (${r.status}).`);
+        if (!r.ok && r.status !== 422) throw new Error('GitHub error ' + r.status + ' while uploading photos.');
+        delete pending[p];
+      }
+      m.textContent = 'Publishing…';
       const put = await fetch(API, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'Update catalog: ' + names, content: b64(JSON.stringify(s)), sha, branch: 'main' }) });
       if (put.status === 403 || put.status === 404) throw new Error(`The token can't write to “${repo}”. On GitHub open the token → Repository access: Only select repositories → ${repo}; Permissions: Contents → Read and write → Update token. Then try again.`);
       if (!put.ok) throw new Error('GitHub error ' + put.status + ': ' + ((await put.json().catch(() => ({}))).message || ''));
       published = s; removed = new Set(); live();
+      // tidy up: delete photo folders of auctions that are no longer on the site (best effort)
+      try {
+        const keep = new Set([...used].map(p => p.split('/')[1]));
+        const dirs = await fetch(ROOT + 'photos?ref=main', { headers: h, cache: 'no-store' });
+        if (dirs.ok) for (const d of await dirs.json()) {
+          if (d.type !== 'dir' || keep.has(d.name)) continue;
+          const fl = await fetch(ROOT + 'photos/' + d.name + '?ref=main', { headers: h, cache: 'no-store' });
+          if (fl.ok) for (const f of await fl.json()) await fetch(ROOT + f.path, { method: 'DELETE', headers: h, body: JSON.stringify({ message: 'Remove old photo', sha: f.sha, branch: 'main' }) });
+        }
+        const files = await fetch(ROOT + 'photos/' + [...keep][0] + '?ref=main', { headers: h, cache: 'no-store' });
+        for (const dir of keep) { const fl = dir === [...keep][0] ? files : await fetch(ROOT + 'photos/' + dir + '?ref=main', { headers: h, cache: 'no-store' });
+          if (fl.ok) for (const f of await fl.json()) if (!used.has(f.path)) await fetch(ROOT + f.path, { method: 'DELETE', headers: h, body: JSON.stringify({ message: 'Remove unused photo', sha: f.sha, branch: 'main' }) }); }
+      } catch (e) { }
       m.className = 'msg'; m.textContent = `✓ Published (${names}). Buyers see it at ${location.origin + location.pathname} in about 1 minute.`;
     } catch (e) { m.className = 'msg err'; m.textContent = '✗ ' + e.message; }
     $('pub').disabled = false;
@@ -186,7 +250,7 @@ window.startAdmin = function (published) {
   $('dlJson').addEventListener('click', () => download('catalog.json', new Blob([JSON.stringify(site())], { type: 'application/json' })));
   $('dlHtml').addEventListener('click', async () => {
     const [css, js] = await Promise.all(['css/style.css', 'js/catalog.js'].map(u => fetch(u).then(r => r.text())));
-    const s = site(); s.auctions = s.auctions.filter(a => a.id === $('auc').value);
+    const s = site(); s.auctions = s.auctions.filter(a => a.id === $('auc').value).map(a => ({ ...a, cars: a.cars.map(c => c.ph ? { ...c, ph: c.ph.filter(p => !pending[p]).map(p => new URL(p, location.href).href) } : c) }));
     const json = JSON.stringify(s).replace(/</g, '\\u003c');
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(NAMES[$('auc').value])} ${esc($('date').value)} · AutoMatch Korea</title>
