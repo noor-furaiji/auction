@@ -82,7 +82,7 @@ window.startAdmin = function (published) {
   $('date').value = tomorrowKST();
 
   const phByLot = {}, pending = {};
-  const oldPh = () => { const a = (published.auctions || []).find(x => x.id === $('auc').value && x.date === $('date').value); const o = {}; (a ? a.cars : []).forEach(c => { if ((c.ph || []).length) o[c.lot] = c.ph; }); return o; };
+  const oldPh = () => { const a = (published.auctions || []).find(x => x.id === $('auc').value && x.date === $('date').value) || (published.auctions || []).find(x => x.id === $('auc').value); const o = {}; (a ? a.cars : []).forEach(c => { if ((c.ph || []).length) o[c.lot] = c.ph; }); return o; };
   const current = () => { if (!parsed) return null; const old = oldPh(); return { id: $('auc').value, name: NAMES[$('auc').value], date: $('date').value,
     cars: parsed.cars.map(({ bi, t, bm, ph, ...c }) => { const p = phByLot[c.lot] || old[c.lot]; return p && p.length ? { ...c, ph: p } : c; }) }; };
   function site(base) {
@@ -90,6 +90,12 @@ window.startAdmin = function (published) {
     const cur = current(), t = todayKST();
     const auctions = (base.auctions || []).filter(a => !removed.has(a.id) && (!cur || a.id !== cur.id) && (!a.date || a.date >= t));
     if (cur) auctions.push(cur);
+    else if (Object.keys(phByLot).length) {
+      // no Excel loaded this time: put the pasted photos on the live auction with the same name and date
+      const i = auctions.findIndex(a => a.id === $('auc').value && a.date === $('date').value);
+      const j = i >= 0 ? i : auctions.findIndex(a => a.id === $('auc').value);
+      if (j >= 0) auctions[j] = { ...auctions[j], cars: auctions[j].cars.map(c => { const p = phByLot[c.lot]; return p ? (p.length ? { ...c, ph: p } : (({ ph, ...r }) => r)(c)) : c; }) };
+    }
     return { eur: +$('eur').value || 0, usd: +$('usd').value || 0, phone: $('phone').value.replace(/\D/g, ''), auctions };
   }
   function live() {
@@ -131,7 +137,7 @@ window.startAdmin = function (published) {
     const lots = new Set(parsed ? parsed.cars.map(c => c.lot) : []); let n = 0;
     for (const [lot, url] of d.items) { if (!/^https:\/\//.test(url)) continue; const cur = phByLot[lot] || oldPh()[lot] || []; phByLot[lot] = [url, ...cur.filter(p => p !== url)]; n++; }
     phlist(); preview();
-    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from Kolon.` + (parsed ? '' : ' Upload the Excel too, then Publish.') + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
+    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from Kolon.` + ' Now click Publish.' + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
     $('phtext').hidden = true; $('phtext').value = ''; return true;
   }
   $('phpaste').addEventListener('click', async () => {
