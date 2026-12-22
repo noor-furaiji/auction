@@ -1,4 +1,12 @@
-(() => {
+(async () => {
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;z-index:2147483647;top:16px;right:16px;background:#0d2240;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.5 sans-serif';
+  msg.textContent = 'Loading all photos on this page…'; document.body.appendChild(msg);
+  const y0 = window.scrollY, wait = ms => new Promise(r => setTimeout(r, ms));
+  for (let y = 0; y < document.documentElement.scrollHeight; y += Math.max(400, innerHeight * 0.8)) { window.scrollTo(0, y); await wait(180); }
+  window.scrollTo(0, document.documentElement.scrollHeight); await wait(600);
+  document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+  await wait(400); window.scrollTo(0, y0); msg.remove();
   const L = [], seen = new Set();
   document.querySelectorAll('img').forEach(im => {
     let s = im.getAttribute('src') || im.currentSrc || '';
