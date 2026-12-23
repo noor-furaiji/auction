@@ -7,26 +7,28 @@
   window.scrollTo(0, document.documentElement.scrollHeight); await wait(600);
   document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
   await wait(400); window.scrollTo(0, y0); msg.remove();
+  const isCar = u => u.includes('file.ahsellcar') || u.includes('IMAGE_UPLOAD');
+  const site = /kcar/i.test(location.host) ? 'kcar' : 'kolon';
   const L = [], seen = new Set();
   document.querySelectorAll('img').forEach(im => {
     let s = im.getAttribute('src') || im.currentSrc || '';
-    if (!s.includes('file.ahsellcar')) return;
+    if (!isCar(s)) return;
     try { const o = new URL(s, location.href).searchParams.get('url'); if (o) s = o; } catch (e) { }
     let n = im.parentElement, lot = null;
     for (let i = 0; i < 12 && n; i++, n = n.parentElement) {
-      if (n.querySelectorAll('img[src*="file.ahsellcar"]').length > 1) break;
+      if ([...n.querySelectorAll('img')].filter(x => isCar(x.getAttribute('src') || x.currentSrc || '')).length > 1) break;
       const m = (n.innerText || '').match(/출품\s*번호\s*(\d{3,6})/);
       if (m) { lot = m[1]; break; }
     }
-    if (lot && !seen.has(lot)) { seen.add(lot); L.push([lot, s]); }
+    if (lot && !seen.has(lot)) { seen.add(lot); L.push([lot, new URL(s, location.href).href]); }
   });
-  let all = {}; const K = 'amk-photos';
+  let all = {}; const K = 'amk-photos-' + site;
   try { const o = JSON.parse(localStorage.getItem(K) || '{}'); if (o.t && Date.now() - o.t < 432e5) all = o.items || {}; } catch (e) { }
   const before = Object.keys(all).length;
   L.forEach(([l, u]) => { all[l] = u; });
   try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), items: all })); } catch (e) { }
   const total = Object.keys(all).length, added = total - before;
-  const t = JSON.stringify({ src: 'kolon', items: Object.entries(all) });
+  const t = JSON.stringify({ src: site, items: Object.entries(all) });
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;z-index:2147483647;top:16px;right:16px;background:#0d2240;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.5 sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.3);max-width:320px';
   const done = ok => {
@@ -39,5 +41,5 @@
   };
   document.body.appendChild(box);
   if (!total) return done(true);
-  navigator.clipboard.writeText(t).then(() => done(true), () => done(false));
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => done(true), () => done(false));
 })();

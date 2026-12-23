@@ -43,7 +43,7 @@ window.startAdmin = function (published) {
   <section class="panel">
     <h2>Photos (optional)</h2>
     <p class="msg">Name each photo with its lot number, e.g. <b>1046.jpg</b>, <b>1046-2.jpg</b>, <b>1046 (3).jpg</b>. The first photo of a lot is its cover. Photos stay with the lot when you re-upload the same auction.</p>
-    <div class="btns"><button class="btn acc" id="phpaste" type="button">📷 Paste photos from Kolon</button><a class="btn" href="tools/getphotos.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">How to get the Get photos button</a></div>
+    <div class="btns"><button class="btn acc" id="phpaste" type="button">📷 Paste photos</button><a class="btn" href="tools/getphotos.html" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">How to get the Get photos button</a></div>
     <textarea id="phtext" hidden placeholder="Press Ctrl+V here to paste the photos copied by Get photos" style="width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit"></textarea>
     <label class="drop" id="phdrop"><input id="phfile" type="file" accept="image/*" multiple hidden><b>Or add your own photos</b> (tap or drop)</label>
     <p class="msg" id="phmsg"></p>
@@ -134,10 +134,15 @@ window.startAdmin = function (published) {
   function takePasted(txt) {
     let d; try { d = JSON.parse(txt); } catch (e) { return false; }
     if (!d || !Array.isArray(d.items)) return false;
+    const NM = { kolon: 'Kolon', kcar: 'K Car' };
+    if (d.src && NAMES[d.src] && d.src !== $('auc').value) {
+      if (parsed) { $('phmsg').className = 'msg err'; $('phmsg').textContent = `These photos are from ${NM[d.src]}, but the file you uploaded is ${NM[$('auc').value]}. Upload the ${NM[d.src]} file first (or reload this page).`; $('phtext').hidden = true; return true; }
+      $('auc').value = d.src; const live = (published.auctions || []).find(x => x.id === d.src); if (live) $('date').value = live.date;
+    }
     const lots = new Set(parsed ? parsed.cars.map(c => c.lot) : []); let n = 0;
     for (const [lot, url] of d.items) { if (!/^https:\/\//.test(url)) continue; const cur = phByLot[lot] || oldPh()[lot] || []; phByLot[lot] = [url, ...cur.filter(p => p !== url)]; n++; }
     phlist(); preview();
-    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from Kolon.` + ' Now click Publish.' + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
+    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from ${NM[d.src] || 'Kolon'} (${$('auc').value === 'kcar' ? 'K Car' : 'Kolon'} auction).` + ' Now click Publish.' + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
     $('phtext').hidden = true; $('phtext').value = ''; return true;
   }
   $('phpaste').addEventListener('click', async () => {
