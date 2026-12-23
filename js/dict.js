@@ -1312,6 +1312,38 @@ const DICT={
 [
 "활어운반차",
 "Live Fish Truck"
+],
+[
+"다이내믹",
+"Dynamic"
+],
+[
+"다이나믹",
+"Dynamic"
+],
+[
+"5링크",
+"5-Link"
+],
+[
+"매니아",
+"Mania"
+],
+[
+"블랙레이블",
+"Black Label"
+],
+[
+"워너비",
+"Wannabe"
+],
+[
+"제너레이션",
+"Generation"
+],
+[
+"판매용",
+"for sale"
 ]
 ],
 "WORD": {
