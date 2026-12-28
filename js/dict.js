@@ -1344,6 +1344,26 @@ const DICT={
 [
 "판매용",
 "for sale"
+],
+[
+"라세티",
+"Lacetti"
+],
+[
+"베르나",
+"Verna"
+],
+[
+"이그젝큐티브",
+"Executive"
+],
+[
+"타입",
+"Type"
+],
+[
+"판타스틱",
+"Fantastic"
 ]
 ],
 "WORD": {
@@ -1612,6 +1632,7 @@ const DICT={
 "레이": "Ray",
 "이-밸류": "E-Value",
 "(일반인)": "(general use)",
-"(하이)": "(High)"
+"(하이)": "(High)",
+"쿨": "Cool"
 }
 };
