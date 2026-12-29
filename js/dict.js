@@ -1364,6 +1364,50 @@ const DICT={
 [
 "판타스틱",
 "Fantastic"
+],
+[
+"개인형",
+"Personal"
+],
+[
+"뉴클릭",
+"New Click"
+],
+[
+"딜라이트",
+"Delight"
+],
+[
+"런치팩",
+"Launch Pack"
+],
+[
+"몬데오",
+"Mondeo"
+],
+[
+"엣지-업",
+"Edge-Up"
+],
+[
+"인스파이어",
+"Inspire"
+],
+[
+"시프트",
+"Shift"
+],
+[
+"저상형",
+"Low-floor"
+],
+[
+"크로스",
+"Cross"
+],
+[
+"하이냉동탑차",
+"High Freezer Truck"
 ]
 ],
 "WORD": {
@@ -1633,6 +1677,21 @@ const DICT={
 "이-밸류": "E-Value",
 "(일반인)": "(general use)",
 "(하이)": "(High)",
-"쿨": "Cool"
+"쿨": "Cool",
+"2인": "2-seater",
+"3인": "3-seater",
+"4인": "4-seater",
+"5인": "5-seater",
+"6인": "6-seater",
+"7인": "7-seater",
+"8인": "8-seater",
+"9인": "9-seater",
+"10인": "10-seater",
+"11인": "11-seater",
+"12인": "12-seater",
+"13인": "13-seater",
+"14인": "14-seater",
+"15인": "15-seater",
+"솔": "Sol"
 }
 };
