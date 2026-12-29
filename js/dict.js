@@ -1408,6 +1408,10 @@ const DICT={
 [
 "하이냉동탑차",
 "High Freezer Truck"
+],
+[
+"클릭",
+"Click"
 ]
 ],
 "WORD": {
