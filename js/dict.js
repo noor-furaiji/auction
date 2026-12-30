@@ -50,7 +50,8 @@ const DICT={
 "DS": "DS",
 "BYD": "BYD",
 "BYD(비야디)": "BYD",
-"한국쓰리축": "Korea 3-Axle"
+"한국쓰리축": "Korea 3-Axle",
+"르노": "Renault"
 },
 "SUB": [
 [
@@ -1436,6 +1437,10 @@ const DICT={
 [
 "에스프리",
 "Esprit"
+],
+[
+"윙바디",
+"Wing Body"
 ]
 ],
 "WORD": {
