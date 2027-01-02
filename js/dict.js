@@ -1441,6 +1441,22 @@ const DICT={
 [
 "윙바디",
 "Wing Body"
+],
+[
+"루프",
+"Roof"
+],
+[
+"스타일팩",
+"Style Pack"
+],
+[
+"스트라이프",
+"Stripe"
+],
+[
+"시티팝",
+"City Pop"
 ]
 ],
 "WORD": {
@@ -1725,6 +1741,7 @@ const DICT={
 "13인": "13-seater",
 "14인": "14-seater",
 "15인": "15-seater",
-"솔": "Sol"
+"솔": "Sol",
+"쿱": "Koup"
 }
 };
