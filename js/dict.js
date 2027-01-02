@@ -1457,6 +1457,62 @@ const DICT={
 [
 "시티팝",
 "City Pop"
+],
+[
+"시프터",
+"Shifter"
+],
+[
+"다이아몬드",
+"Diamond"
+],
+[
+"기본",
+"Base"
+],
+[
+"그래피티",
+"Graffiti"
+],
+[
+"더마스터",
+"The Master"
+],
+[
+"디에센셜",
+"The Essential"
+],
+[
+"디엣지",
+"The Edge"
+],
+[
+"롱레인지",
+"Long Range"
+],
+[
+"왼발",
+"(left-foot pedal)"
+],
+[
+"일반",
+"Standard"
+],
+[
+"자가용",
+"Private"
+],
+[
+"트윈",
+"Twin"
+],
+[
+"프리미엄초이스",
+"Premium Choice"
+],
+[
+"프리미엄패밀리",
+"Premium Family"
 ]
 ],
 "WORD": {

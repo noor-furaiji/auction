@@ -8,7 +8,7 @@ window.startAdmin = function (published) {
   const host = location.hostname.endsWith('github.io') ? location.hostname.split('.')[0] : 'noor-furaiji';
   const repo = location.hostname.endsWith('github.io') ? (location.pathname.split('/')[1] || 'auction') : 'auction';
   const API = `https://api.github.com/repos/${host}/${repo}/contents/catalog.json`;
-  const NAMES = { kolon: 'Kolon Auction', kcar: 'K Car Auction' };
+  const NAMES = { kolon: 'Kolon Auction', kcar: 'K Car Auction', lotte: 'Lotte Auction' };
 
   if (!published.auctions) published = { eur: published.eur, usd: published.usd, phone: published.phone, auctions: published.cars ? [{ id: 'kolon', name: 'Kolon Auction', date: published.date, cars: published.cars }] : [] };
   const S = (() => { try { return JSON.parse(localStorage.getItem('ac-set') || '{}'); } catch (e) { return {}; } })();
@@ -33,9 +33,9 @@ window.startAdmin = function (published) {
   <section class="panel">
     <h2>2 · Upload an auction file</h2>
     <label class="drop" id="drop"><input id="file" type="file" accept=".xlsx,.xls,.csv,.html" hidden>
-      <b>Tap to choose the file</b> or drop it here<br><small>Kolon/Autohub .xlsx or K Car WEEKLY_CAR_LIST .xls. The format is detected automatically.</small></label>
+      <b>Tap to choose the file</b> or drop it here<br><small>Kolon .xlsx, K Car WEEKLY_CAR_LIST .xls or Lotte 출품_차량_리스트 .xlsx. The format is detected automatically.</small></label>
     <div class="fields">
-      <label>Auction<select id="auc" class="sel"><option value="kolon">Kolon Auction</option><option value="kcar">K Car Auction</option></select></label>
+      <label>Auction<select id="auc" class="sel"><option value="kolon">Kolon Auction</option><option value="kcar">K Car Auction</option><option value="lotte">Lotte Auction</option></select></label>
       <label>Auction date<input id="date" type="date"></label>
     </div>
     <p class="msg" id="status"></p>
@@ -134,7 +134,7 @@ window.startAdmin = function (published) {
   function takePasted(txt) {
     let d; try { d = JSON.parse(txt); } catch (e) { return false; }
     if (!d || !Array.isArray(d.items)) return false;
-    const NM = { kolon: 'Kolon', kcar: 'K Car' };
+    const NM = { kolon: 'Kolon', kcar: 'K Car', lotte: 'Lotte' };
     if (d.src && NAMES[d.src] && d.src !== $('auc').value) {
       if (parsed) { $('phmsg').className = 'msg err'; $('phmsg').textContent = `These photos are from ${NM[d.src]}, but the file you uploaded is ${NM[$('auc').value]}. Upload the ${NM[d.src]} file first (or reload this page).`; $('phtext').hidden = true; return true; }
       $('auc').value = d.src; const live = (published.auctions || []).find(x => x.id === d.src); if (live) $('date').value = live.date;

@@ -49,7 +49,7 @@ window.renderCatalog = function (SITE, root, opts) {
         'No accident': 'بدون حوادث', 'Panel replaced': 'تبديل قطع خارجية', 'Frame repair': 'إصلاح في الهيكل', 'Panel repair': 'سمكرة خارجية', Accident: 'حادث',
         Private: 'خصوصي', Rental: 'تأجير سابقاً', Commercial: 'تجاري', Government: 'حكومي', Corporate: 'شركة', 'Dealer stock': 'سيارة تاجر',
         'Total-loss history': 'سجل خسارة كلية', 'Flood history': 'سجل غرق', 'Sky blue': 'أزرق سماوي', Wine: 'خمري', 'White two-tone': 'أبيض بلونين', 'Black two-tone': 'أسود بلونين', CNG: 'غاز CNG',
-        'Kolon Auction': 'مزاد كولون', 'K Car Auction': 'مزاد كي كار', Sejong: 'سيجونغ', Osan: 'أوسان', Anseong: 'أنسونغ'
+        'Kolon Auction': 'مزاد كولون', 'K Car Auction': 'مزاد كي كار', 'Lotte Auction': 'مزاد لوتي', Business: 'استخدام تجاري', Lease: 'تأجير تمويلي', Sejong: 'سيجونغ', Osan: 'أوسان', Anseong: 'أنسونغ'
       }
     }
   };

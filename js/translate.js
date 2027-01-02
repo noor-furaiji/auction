@@ -122,6 +122,47 @@
     }
   };
 
+  // ---- Lotte Auction (Monday) ----
+  const LBRAND = [
+    ['Genesis', /제네시스|GV\d0|^G[789]0/], ['Hyundai', /아반떼|그랜저|싼타페|포터|쏘나타|투싼|스타리아|팰리세이드|캐스퍼|코나|베뉴|스타렉스|넥쏘|i40|i30|아이오닉|벨로스터|엑센트|마이티/],
+    ['Kia', /카니발|스포티지|레이|^K[3579]|^K8|쏘렌토|NIRO|니로|셀토스|모닝|봉고|EV[369]|모하비|포르테|스팅어|스토닉|쏘울|카렌스/],
+    ['KGM (SsangYong)', /토레스|티볼리|코란도|렉스턴|쌍용|액티언/], ['Chevrolet', /스파크|트랙스|볼트|라세티|트래버스|트레일블레이저|말리부|크루즈|올란도|콜로라도|이쿼녹스/],
+    ['Renault Korea (Samsung)', /QM6|QM3|Arkana|아르카나|XM3|SM[3567]|그랑 ?콜레오스/i], ['Tesla', /TESLA|테슬라/i]
+  ];
+  const LCOL = [['White', /화이트|흰|백색|순백|스노우|크림|우유니/], ['Black', /블랙|검정|흑|미드나잇/], ['Silver', /실버|은색|플래티넘실버/], ['Grey', /그레이|회색|쥐색|그라파이트|메탈|티탄|그래비티|판테라|스틸/],
+    ['Blue', /블루|청색|파랑|네이비|남색/], ['Red', /레드|빨강|적색|버건디|와인/], ['Beige', /베이지/], ['Brown', /브라운|갈색/], ['Green', /그린|녹색/], ['Gold', /골드|금색/], ['Yellow', /옐로|노랑/], ['Orange', /오렌지|주황/]];
+  const KEEP = /^(?=.*\d)[A-Z0-9\-\.]+$|^[A-Z]{1,3}$/;
+  function titleModel(s) {
+    return s.replace(/\((?:G|D|H|L|E|LPG|LPI|EV|PHEV|HEV)\)/g, ' ').replace(/^(BENZ|MERCEDES-BENZ|MERCEDES|BMW|AUDI|VOLKSWAGEN|VW|TESLA|FORD|LANDROVER|LAND ROVER)\s+/i, '')
+      .split(/\s+/).filter(Boolean).map(w => /[가-힣]/.test(w) ? w : (KEEP.test(w) && !/^(THE|NEW|ALL|VAN)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ');
+  }
+  FORMATS.lotte = {
+    name: 'Lotte Auction',
+    detect: rows => header(rows, ['출품번호', '차종그룹', '차종']),
+    map(rows, H, missing) {
+      const c = H.col, ix = { lane: c('레인'), lot: c('출품번호'), grp: c('차종그룹'), name: c('차종'), year: c('년식', '연식'), km: c('주행거리'), gear: c('변속기'),
+        fuel: c('연료'), color: c('색상'), price: c('시작가(만원)', '시작가'), use: c('사용용도') };
+      const g = (r, k) => ix[k] >= 0 ? r[ix[k]] : '';
+      const FU = { ...VAL.fuel, '가솔린하이브리드': 'Hybrid', '디젤하이브리드': 'Hybrid', 'LPG하이브리드': 'Hybrid' };
+      const US = { '렌트': 'Rental', '자가': 'Private', '업무': 'Business', '리스': 'Lease', '금융리스(일반계산서발행)': 'Lease' };
+      return rows.slice(H.h + 1).filter(r => r && clean(g(r, 'name')) && /^\d+$/.test(clean(g(r, 'lot')))).map(r => {
+        const grp = clean(g(r, 'grp')), raw = clean(g(r, 'name')), first = grp.split(' ')[0];
+        let brand = DICT.BRAND[first] && !/제네시스/.test(grp) ? DICT.BRAND[first] : '';
+        if (!brand) for (const [b, re] of LBRAND) if (re.test(grp) || re.test(raw)) { brand = b; break; }
+        if (!brand && /BENZ/i.test(raw)) brand = 'Mercedes-Benz';
+        if (brand === 'SsangYong') brand = 'KGM (SsangYong)';
+        const tm = titleModel(raw).replace(/\bSantafe\b/g, 'Santa Fe').replace(/\bGrandeur\b/g, 'Grandeur');
+        const model = tm.split(/\s+/).map(t => token(t, custom(), missing)).join(' ').replace(/\s+/g, ' ').replace(/-{2,}/g, '-').replace(/(\w)\((\d+(?:st|nd|rd|th) Gen)/g, '$1 ($2').trim();
+        const col = clean(g(r, 'color')); const cm = (LCOL.find(([, re]) => re.test(col)) || ['Other'])[0];
+        const p = num(g(r, 'price'));
+        return { lot: clean(g(r, 'lot')), lane: clean(g(r, 'lane')), b: brand || 'Other', m: model, y: parseInt(g(r, 'year')) || 0, reg: '', km: num(g(r, 'km')),
+          gear: mv({ '자동': 'Auto', '수동': 'Manual', '오토': 'Auto' }, g(r, 'gear')),
+          fu: mv(FU, g(r, 'fuel')), col: cm, h: mv(US, g(r, 'use')), gr: '', acc: '', krw: p > 0 ? Math.round(p < 100000 ? p * 10000 : p) : 0, soh: 0 };
+      });
+    },
+    date: () => { const d = new Date(Date.now() + 9 * 36e5); d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7)); return d.toISOString().slice(0, 10); }
+  };
+
   // rows: array of arrays of cell values. Returns { source, name, date, cars, missing }.
   function parseRows(rows) {
     for (const id in FORMATS) {
