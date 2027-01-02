@@ -7,8 +7,8 @@
   window.scrollTo(0, document.documentElement.scrollHeight); await wait(600);
   document.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
   await wait(400); window.scrollTo(0, y0); msg.remove();
-  const isCar = u => u.includes('file.ahsellcar') || u.includes('IMAGE_UPLOAD');
-  const site = /kcar/i.test(location.host) ? 'kcar' : 'kolon';
+  const isCar = u => u.includes('file.ahsellcar') || u.includes('IMAGE_UPLOAD') || u.includes('AU_CAR_IMG');
+  const site = /kcar/i.test(location.host) ? 'kcar' : /lotte/i.test(location.host) ? 'lotte' : 'kolon';
   const L = [], seen = new Set();
   document.querySelectorAll('img').forEach(im => {
     let s = im.getAttribute('src') || im.currentSrc || '';
@@ -17,7 +17,7 @@
     let n = im.parentElement, lot = null;
     for (let i = 0; i < 12 && n; i++, n = n.parentElement) {
       if ([...n.querySelectorAll('img')].filter(x => isCar(x.getAttribute('src') || x.currentSrc || '')).length > 1) break;
-      const m = (n.innerText || '').match(/출품\s*번호\s*(\d{3,6})/);
+      const tx = n.innerText || '', m = tx.match(/출품\s*번호\s*(\d{3,6})/) || (site === 'lotte' ? tx.trim().match(/^(\d{4})\s/) : null);
       if (m) { lot = m[1]; break; }
     }
     if (lot && !seen.has(lot)) { seen.add(lot); L.push([lot, new URL(s, location.href).href]); }

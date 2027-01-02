@@ -142,7 +142,7 @@ window.startAdmin = function (published) {
     const lots = new Set(parsed ? parsed.cars.map(c => c.lot) : []); let n = 0;
     for (const [lot, url] of d.items) { if (!/^https:\/\//.test(url)) continue; const cur = phByLot[lot] || oldPh()[lot] || []; phByLot[lot] = [url, ...cur.filter(p => p !== url)]; n++; }
     phlist(); preview();
-    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from ${NM[d.src] || 'Kolon'} (${$('auc').value === 'kcar' ? 'K Car' : 'Kolon'} auction).` + ' Now click Publish.' + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
+    $('phmsg').className = 'msg'; $('phmsg').textContent = `✓ Added ${n} photos from ${NM[d.src] || 'Kolon'} (${NM[$('auc').value]} auction).` + ' Now click Publish.' + ' ' + $('phmsg').textContent.replace(/^.*?cars\.\s*/, '');
     $('phtext').hidden = true; $('phtext').value = ''; return true;
   }
   $('phpaste').addEventListener('click', async () => {
